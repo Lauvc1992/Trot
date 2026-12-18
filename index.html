@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trøt</title>
+<meta name="claude:search" content="Trøt: persoonlijke hardloopcoach. Kies je doel (afstand, datum, eventueel tijd), koppel Strava en krijg een schema per week en per dag met kilometers, krachtoefeningen met uitleg en videolinks, een eindtijdprognose die meebeweegt met je trainingsvolume, en waarschuwingen bij overtraining.">
+<style>
+:root{color-scheme:light;--bg:#F3F5FA;--card:#FFFFFF;--ink:#0F1B33;--mut:#5A6579;--line:#E4E9F2;--navy:#0F2747;--navy2:#1B3A66;--blue:#2D9CDB;--blue2:#1F6FB2;--sky:#E3F1FA;--yel:#F2C94C;--yelsoft:#FFF3C7;--ok:#2E8B6A;--bad:#D64545}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:110px}
+button{font:inherit;cursor:pointer;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+[hidden]{display:none!important}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:16px 0 8px}
+.brand{display:flex;gap:10px;align-items:center}
+.logo{width:44px;height:44px;border-radius:50%;background:var(--yel);color:var(--navy);font-weight:900;font-size:1.25rem;display:flex;align-items:center;justify-content:center}
+.brand b{display:block;font-size:1.25rem;line-height:1.1;letter-spacing:-.01em}
+.brand span{font-size:.8rem;color:var(--mut)}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem;text-align:center;line-height:1.2}
+.pill b{display:block;font-size:1.05rem}
+h2{font-size:1.05rem;margin:22px 4px 10px}
+.card{background:var(--card);border-radius:24px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,39,71,.05)}
+.card h3{margin:0 0 6px;font-size:1rem}
+.card.dark{background:var(--navy);color:#fff}
+.note{color:var(--mut);font-size:.84rem;margin:6px 0 0}
+.dark .note{color:#C5D3E8}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:999px;padding:11px 20px;font-weight:700}
+.btn.yel{background:var(--yel);color:var(--navy)}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--navy)}
+.dark .btn.alt{color:#fff;border-color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.lnk{all:unset;cursor:pointer;color:var(--blue2);text-decoration:underline;font-size:.84rem}
+a.lnk{color:var(--blue2)}
+/* hero */
+.hero{border-radius:30px;padding:20px;background:var(--navy);color:#fff;margin-bottom:12px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:var(--navy2);opacity:.7}
+.hero>*{position:relative;z-index:1}
+.hero .hl{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--yel);font-weight:800}
+.hero .top2{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+.hero .ht{font-size:1.4rem;line-height:1.2;font-weight:800;margin:6px 0 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{display:inline-flex;gap:5px;align-items:center;border-radius:999px;padding:3px 11px;font-size:.78rem;font-weight:700;background:rgba(255,255,255,.14)}
+.card .chip{background:var(--sky);color:var(--navy)}
+.chip.ok{background:#DDF1E8;color:#1D5E46}.chip.warn{background:var(--yelsoft);color:#6B5000}.chip.bad{background:#FBE0E0;color:#8E2424}.chip.info{background:var(--sky);color:var(--navy)}
+.hero p{margin:0 0 8px;font-size:.9rem;color:#DCE6F5}
+.tag{display:inline-block;background:var(--yel);color:var(--navy);border-radius:999px;padding:2px 10px;font-size:.74rem;font-weight:800;margin-bottom:6px}
+/* ring */
+.rg{position:relative;display:inline-block;flex:none}
+.rg svg{display:block}
+.rg .rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1}
+.rg .rc b{font-size:1.15rem}
+.rg .rc span{font-size:.66rem;opacity:.8}
+/* week strip */
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.sd{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.7rem;color:var(--mut)}
+.sd i{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg);border:2px solid transparent;font-style:normal;color:var(--mut)}
+.sd i svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sd.done i{background:var(--blue);color:#fff}
+.sd.today i{border-color:var(--yel);background:var(--yelsoft);color:var(--navy)}
+.sd.plan i{background:var(--sky);color:var(--navy)}
+.sd.miss i{background:var(--bg);color:var(--mut);border:2px dashed var(--line)}
+.sd b{font-weight:700;color:var(--ink)}
+.cv{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px;flex-wrap:wrap}
+.cv .nv{display:flex;align-items:center;gap:6px;font-weight:800}
+.cv .nv button{border:1.5px solid var(--line);background:#fff;border-radius:50%;width:32px;height:32px;font-size:1rem;color:var(--navy);cursor:pointer}
+.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.mg .hd{font-size:.7rem;font-weight:800;color:var(--mut);text-align:center}
+.mg .md{border:0;background:var(--bg);border-radius:12px;min-height:50px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:.72rem;color:var(--ink);cursor:pointer}
+.mg .md.out{background:transparent;cursor:default}
+.mg .md.today{outline:2px solid var(--yel)}
+.mg .md i{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;background:var(--blue);color:#fff}
+.mg .md i.pl{background:transparent;color:var(--mut);opacity:.55}
+.mg .md i.hl{background:var(--yel);color:var(--navy)}
+.mg .md i svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sd.fin i{background:var(--blue);color:#fff}
+.sd.fin.hl i{background:var(--yel);color:var(--navy)}
+.sd.pl i{background:transparent;color:var(--mut);border:2px dashed var(--line)}
+/* nav */
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));background:var(--navy);border-radius:999px;display:flex;gap:6px;padding:8px;z-index:20;box-shadow:0 8px 24px rgba(15,39,71,.3)}
+.nav button{width:48px;height:48px;border-radius:50%;background:transparent;border:0;color:#B9C8E0;display:flex;align-items:center;justify-content:center;padding:0}
+.nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav button[aria-current=page]{background:var(--yel);color:var(--navy)}
+/* segmented */
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.seg button{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;font-size:.88rem}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+input[type=text],input[type=number],input[type=date],select{font:inherit;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:10px 12px;width:100%;min-width:0}
+.fld{display:grid;gap:4px;font-size:.84rem;color:var(--mut);margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+/* advice */
+.adv{--c:var(--blue);border-radius:20px;padding:12px 14px;margin-bottom:10px;background:var(--card);border-left:6px solid var(--c);font-size:.92rem}
+.adv.ok{--c:var(--ok)}.adv.warn{--c:var(--yel)}.adv.bad{--c:var(--bad)}
+.adv small{display:block;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;font-weight:800;color:var(--mut)}
+.adv b{display:block;margin-bottom:2px}
+.adv p{margin:0}
+.adv .act{margin-top:8px}
+/* day cards */
+.dcard{background:var(--card);border-radius:22px;margin-bottom:8px;padding:10px 12px;box-shadow:0 1px 2px rgba(15,39,71,.05)}
+.dcard.today{box-shadow:0 0 0 2px var(--yel)}
+.dcard.rest{background:transparent;box-shadow:none;padding:4px 12px}
+.dh{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;cursor:pointer;width:100%;color:var(--ink)}
+.bub{width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:var(--sky);color:var(--navy)}
+.bub svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bub.t-helling{background:var(--blue);color:#fff}.bub.t-tempo,.bub.t-interval{background:var(--yelsoft);color:#6B5000}.bub.t-lang{background:var(--navy);color:#fff}.bub.t-kracht{background:var(--yelsoft);color:#6B5000}.bub.t-race{background:var(--yel);color:var(--navy)}.bub.t-rust{background:var(--bg);color:var(--mut)}
+.dm{flex:1;min-width:0}
+.dm small{display:block;color:var(--mut);font-size:.74rem}
+.dm span{display:block;font-weight:700;font-size:.92rem;overflow-wrap:anywhere}
+.dk{font-weight:800;font-size:.92rem;white-space:nowrap}
+.ck{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:#fff;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+.dcard.done .ck{background:var(--blue);border-color:var(--blue)}
+.dcard.rest .bub{width:26px;height:26px}.dcard.rest .bub svg{width:14px;height:14px}
+.dcard.rest .dm span{font-weight:500;color:var(--mut)}
+.det{margin:10px 0 2px;font-size:.88rem;color:var(--mut)}
+.det p{margin:0 0 8px}
+.det label{display:flex;gap:8px;align-items:center;color:var(--ink)}
+.strv{background:var(--sky);color:var(--navy);border-radius:14px;padding:6px 10px;font-size:.84rem;margin-bottom:8px;font-weight:600}
+.ex{border-top:1px solid var(--line);padding:8px 0}
+.ex b{color:var(--ink)}
+.ex small{color:var(--blue2);font-weight:700}
+.ex p{margin:2px 0 4px}
+/* controls */
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 10px;padding:10px 12px;background:var(--card);border-radius:20px}
+.stp{display:flex;align-items:center;gap:8px;font-size:.88rem}
+.stp b{min-width:1.2em;text-align:center}
+.sb{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-size:1.1rem;line-height:1;padding:0}
+.sb:disabled{opacity:.35;cursor:default}
+.q{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.q button{border:1.5px solid var(--line);background:#fff;border-radius:18px;padding:10px 4px;font-size:.86rem}
+.q button b{display:block;font-size:1.05rem}
+/* tables, chart */
+table.sc{width:100%;border-collapse:collapse;font-size:.92rem}
+table.sc td{padding:7px 0;border-top:1px solid var(--line);vertical-align:top}
+table.sc tr:first-child td{border-top:0}
+table.sc td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+table.sc td:first-child{width:58%}
+.chart{display:flex;align-items:flex-end;gap:4px;height:130px;padding-top:8px}
+.cb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0;position:relative}
+.cb .pl{display:block;width:100%;border-radius:999px;background:var(--sky);min-height:6px;position:relative;overflow:hidden}
+.cb .dn{position:absolute;left:0;right:0;bottom:0;background:var(--blue);border-radius:999px}
+.cb.cur .pl{background:var(--navy)}
+.cb.cur .dn{background:var(--yel)}
+.axis{display:flex;gap:4px;font-size:.6rem;color:var(--mut)}
+.axis span{flex:1;text-align:center}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--mut);margin-top:8px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+details.w{background:var(--card);border-radius:22px;margin-bottom:8px}
+details.w>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center}
+details.w>summary::-webkit-details-marker{display:none}
+details.w>summary .t{font-weight:800;white-space:nowrap}
+.badge{min-width:88px;text-align:center}
+details.w>summary .m{margin-left:auto;color:var(--mut);font-size:.82rem;text-align:right}
+details.w .in{padding:0 12px 10px}
+details.w.curw{box-shadow:0 0 0 2px var(--yel)}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.74rem;font-weight:700;background:var(--sky);color:var(--navy)}
+.badge.b-s{background:var(--navy);color:#fff}.badge.b-h{background:var(--bg);color:var(--mut)}.badge.b-a,.badge.b-r{background:var(--yel);color:var(--navy)}.badge.b-o{background:var(--blue);color:#fff}
+/* forecast range */
+.rngw{margin:14px 6px 30px;position:relative;height:44px}
+.rngb{position:absolute;left:0;right:0;top:14px;height:12px;border-radius:999px;background:linear-gradient(90deg,var(--yel),var(--blue))}
+.rngm{position:absolute;top:8px;transform:translateX(-50%);text-align:center;font-size:.72rem;color:var(--mut)}
+.rngm i{display:block;width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid var(--navy);margin:0 auto 2px}
+.rngm.mid i{border-color:var(--yel);background:var(--navy)}
+.rngm span{position:absolute;top:30px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:700;color:var(--ink)}
+.dark .rngm span{color:#fff}.dark .rngm{color:#C5D3E8}
+.meth{font-size:.86rem;color:var(--mut)}
+.meth p{margin:0 0 8px}
+.msg{font-size:.88rem;margin-top:8px;color:var(--mut)}
+.msg.err{color:var(--bad)}
+textarea{width:100%;height:120px;font:12px/1.3 monospace;background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:8px}
+.alist{margin:0;padding:0;list-style:none}
+.alist li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:.88rem}
+.alist li:first-child{border-top:0}
+.alist .ad{width:44px;color:var(--mut);font-size:.76rem;flex:none}
+.alist .an{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.alist .ak{font-weight:800;white-space:nowrap;text-align:right}
+.alist .ak small{display:block;color:var(--mut);font-weight:500;font-size:.72rem}
+/* setup */
+.welcome{background:var(--navy);color:#fff;border-radius:34px;padding:28px 22px;margin:14px 0 12px;position:relative;overflow:hidden}
+.welcome::after{content:"";position:absolute;right:-70px;bottom:-70px;width:220px;height:220px;border-radius:50%;background:var(--navy2)}
+.welcome>*{position:relative;z-index:1}
+.welcome h1{font-size:2rem;line-height:1.1;margin:10px 0 8px;letter-spacing:-.02em}
+.welcome h1 em{font-style:normal;color:var(--yel)}
+.welcome p{margin:0 0 16px;color:#DCE6F5}
+.step{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--blue2);margin-bottom:6px}
+details.fold{border:1.5px solid var(--line);border-radius:18px;padding:8px 12px;margin-top:10px}
+details.fold summary{cursor:pointer;font-weight:700;font-size:.9rem}
+.ck svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+footer{color:var(--mut);font-size:.8rem;margin:18px 4px}
+</style>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0F2747"><link rel="apple-touch-icon" href="icons/icon-192.png"><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});</script></head>
+<body>
+<div class="wrap">
+  <header class="top" id="top">
+    <div class="brand"><span class="logo" aria-hidden="true">T</span><div><b>Tr&#248;t</b><span id="goalname">Je loopcoach</span></div></div>
+    <div class="pill" id="stats"></div>
+  </header>
+  <main>
+    <section class="screen" id="setup" aria-label="Kennismaking" hidden></section>
+    <section class="screen" id="sc-vandaag" aria-label="Vandaag">
+      <div id="today"></div>
+      <div id="weekcard"></div>
+      <div id="goalcard"></div>
+      <div id="checks"></div>
+      <h2>Coach-advies</h2>
+      <div id="advice"></div>
+    </section>
+    <section class="screen" id="sc-week" aria-label="Week" hidden>
+      <h2 id="thisweek-h">Deze week</h2>
+      <div id="thisweek"></div>
+      <h2>Weinig tijd deze week?</h2>
+      <div id="quick"></div>
+    </section>
+    <section class="screen" id="sc-schema" aria-label="Schema" hidden>
+      <h2>Het hele schema</h2>
+      <div class="card"><h3>Kilometers per week</h3><div class="chart" id="chart" aria-label="Geplande kilometers per week"></div><div class="axis" id="axis"></div><div class="leg" id="leg"></div></div>
+      <div id="weeks"></div>
+    </section>
+    <section class="screen" id="sc-prognose" aria-label="Prognose" hidden>
+      <h2>Prognose en tempo</h2>
+      <div id="forecast"></div>
+      <h2>Jouw beschikbaarheid</h2>
+      <div id="avail"></div>
+      <h2>Belasting en overtraining</h2>
+      <div id="load"></div>
+    </section>
+    <section class="screen" id="sc-meer" aria-label="Meer" hidden>
+      <h2>Strava</h2>
+      <div id="strava"></div>
+      <h2>Doel, agenda en reset</h2>
+      <div id="tools"></div>
+      <footer id="foot"></footer>
+    </section>
+  </main>
+  <nav class="nav" id="nav" aria-label="Hoofdmenu"></nav>
+</div>
+<script>
+(function(){
+'use strict';
+/* ---------- helpers ---------- */
+var NS='http://www.w3.org/2000/svg';
+function h(tag,attrs){
+  var e=document.createElement(tag);
+  if(attrs){Object.keys(attrs).forEach(function(k){
+    var v=attrs[k]; if(v==null||v===false) return;
+    if(k==='class') e.className=v;
+    else if(k.slice(0,2)==='on') e.addEventListener(k.slice(2),v);
+    else if(k==='value'||k==='checked'||k==='disabled'||k==='selected') e[k]=v;
+    else e.setAttribute(k,v===true?'':v);
+  });}
+  for(var i=2;i<arguments.length;i++){add(e,arguments[i]);}
+  return e;
+}
+function add(e,c){
+  if(c==null||c===false) return;
+  if(Array.isArray(c)){c.forEach(function(x){add(e,x);});return;}
+  e.appendChild(c&&c.nodeType?c:document.createTextNode(String(c)));
+}
+function clear(e){while(e.firstChild) e.removeChild(e.firstChild);}
+function $(id){return document.getElementById(id);}
+function pad(n){return String(n).padStart(2,'0');}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function addDays(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);}
+function midnight(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate());}
+function daysBetween(a,b){return Math.round((midnight(b)-midnight(a))/864e5);}
+function parseDate(s){var p=String(s).split('-').map(Number); return new Date(p[0],p[1]-1,p[2]);}
+function mondayOf(d){return addDays(midnight(d),-((d.getDay()+6)%7));}
+var DAG=['Ma','Di','Wo','Do','Vr','Za','Zo'];
+var MAAND=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+function dlabel(d){return d.getDate()+' '+MAAND[d.getMonth()];}
+function r05(x){return Math.round(x*2)/2;}
+function r5(x){return Math.round(x/5)*5;}
+function clamp(x,a,b){return Math.min(Math.max(x,a),b);}
+function fmtNum(x){return (Math.round(x*10)/10).toString().replace('.',',');}
+function fmtKm(x){return fmtNum(x)+' km';}
+function fmtDur(min){min=Math.round(min);return Math.floor(min/60)+'u'+pad(min%60);}
+function parseT(s){
+  if(typeof s!=='string') return null;
+  var p=s.trim().replace(/[hu]/gi,':').replace(/[m']/gi,':').replace(/[s"]/gi,'').split(':').filter(function(x){return x!=='';}).map(Number);
+  if(!p.length||p.some(function(x){return isNaN(x);})) return null;
+  var t=0; p.forEach(function(x){t=t*60+x;}); return t;
+}
+function fmtHM(sec){var m=Math.round(sec/60);return Math.floor(m/60)+'u'+pad(m%60);}
+function fmtPace(sec){sec=Math.round(sec);return Math.floor(sec/60)+':'+pad(sec%60);}
+function hms(sec){sec=Math.round(sec);return Math.floor(sec/3600)+':'+pad(Math.floor(sec%3600/60))+':'+pad(sec%60);}
+function svg(inner,vb,cls){var s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',vb||'0 0 24 24');s.setAttribute('aria-hidden','true');if(cls) s.setAttribute('class',cls);s.innerHTML=inner;return s;}
+var ICON={
+  rust:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  rustig:'<path d="M3 12h4l2-5 4 10 2-5h6"/>',
+  helling:'<path d="M3 19l6-10 4 6 3-4 5 8z"/>',
+  tempo:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  interval:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  lang:'<path d="M5 21L9 3M19 21L15 3M12 6v3M12 12v3M12 18v2"/>',
+  kracht:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',
+  race:'<path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/>',
+  shoe:'<path d="M3 16v-3l4-1 3-4 2 2 4 1 5 3v2z"/><path d="M3 19h18"/>',
+  hill:'<path d="M2 19l7-12 4 7 3-4 6 9z"/>',
+  weight:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',
+  check:'<path d="M5 13l4 4 10-10"/>',
+  vandaag:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+  week:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  schema:'<path d="M5 20V12M12 20V5M19 20v-6"/>',
+  prognose:'<path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/>',
+  meer:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
+};
+function icon(n){return svg(ICON[n]||ICON.rustig);}
+function ring(pct,size,sw,big,small,dark){
+  pct=clamp(pct||0,0,1);
+  var r=(size-sw)/2, C=2*Math.PI*r, c=size/2;
+  var bg=dark?'rgba(255,255,255,.18)':'#E3F1FA', fg=dark?'#F2C94C':'#2D9CDB';
+  var s=svg('<circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" stroke="'+bg+'" stroke-width="'+sw+'"/><circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" stroke="'+fg+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+(C*pct).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 '+c+' '+c+')"/>','0 0 '+size+' '+size);
+  s.setAttribute('width',size); s.setAttribute('height',size);
+  return h('div',{class:'rg',style:'width:'+size+'px;height:'+size+'px;'+(dark?'color:#fff':'')},s,h('div',{class:'rc'},h('b',null,big),small?h('span',null,small):null));
+}
+
+/* ---------- plan data ---------- */
+var U={
+ rust:'Volledige rust. Hier bouwt je lichaam de training op.',
+ kracht:'Zes oefeningen voor benen en romp. Tik op een oefening voor uitleg en een video.',
+ rustig:'Rustig tempo: {easy} per km of trager. Je kunt volledige zinnen praten. De eerste 10 minuten extra traag. Strides: 6× 20 seconden vlot en ontspannen versnellen, met 40 seconden wandelen ertussen.',
+ helling:'Loopband of heuvel. H8 is 8% helling, H10 is 10%. Stevig maar beheersbaar. Wandel 2 minuten tussen de herhalingen. Geen loopband? Zoek een heuvel, een brug of een viaduct.',
+ tempo:'Tempo {tempo} per km op vlak terrein. Comfortabel hard: je zegt nog een paar woorden, geen zinnen.',
+ interval:'Hard maar beheerst, ongeveer je tempo van een 5 km-wedstrijd. Loop of wandel rustig tussen de herhalingen. Stop als je techniek wegvalt.',
+ lang:'Rustig, {lang} per km. Wandel steile stukken. Eet en drink vanaf minuut 30, mik op 60 g koolhydraten per uur bij meer dan 90 minuten.',
+ race:'De eerste 10% van de afstand iets rustiger dan je doeltempo. Eet en drink volgens je plan en geniet.'
+};
+var EX=[
+ {n:'Split squat',r:'8 per been',how:'Sta in een grote stap vooruit. Zak recht naar beneden tot je achterste knie bijna de grond raakt, met je voorste knie boven je voet. Duw terug omhoog via je voorste hiel.',q:'split squat uitvoering'},
+ {n:'Step-ups',r:'10 per been',how:'Zet één voet volledig op een trede of bank. Duw jezelf omhoog zonder af te zetten met de achterste voet en zak gecontroleerd terug.',q:'step up oefening uitvoering'},
+ {n:'Traag stap-neer',r:'8 per been',how:'Sta op een trede, tik met de hiel van één been de grond aan en kom weer omhoog. Het neerwaartse deel duurt 3 seconden. Je knie blijft boven je voet.',q:'eccentric step down oefening'},
+ {n:'Eenbenige Roemeense deadlift',r:'8 per been',how:'Sta op één been met een zachte knie. Kantel vanuit je heup naar voren met een rechte rug terwijl het andere been naar achter gaat. Kom terug door je bil aan te spannen.',q:'single leg romanian deadlift uitvoering'},
+ {n:'Kuitheffen op één been',r:'12 per been',how:'Sta op de rand van een trede op één voet. Kom op je tenen omhoog en zak 3 seconden naar beneden tot je hiel onder de trede komt.',q:'single leg calf raise uitvoering'},
+ {n:'Eenbenige heupbrug',r:'10 per been',how:'Lig op je rug met één voet op de grond en het andere been gestrekt. Duw je heup omhoog tot je lichaam een rechte lijn is en zak rustig terug.',q:'single leg glute bridge uitvoering'},
+ {n:'Plank',r:'30 tot 45 seconden',how:'Steun op je onderarmen met je lichaam in een rechte lijn. Je billen gaan niet omhoog en je buik zakt niet door. Adem rustig door.',q:'plank correcte uitvoering'}
+];
+var PAIN={
+ kuit:['Kuit','Eenbenige kuitheffen, 3×12, 3 seconden zakken','single leg calf raise slow eccentric'],
+ scheen:['Scheen','Tenen optrekken tegen een muur 3×15 en 2×30 s op je hielen wandelen','tibialis raise wall exercise'],
+ knie:['Knie','Traag stap-neer vanaf een trede, 3×10 per been','eccentric step down knee runner'],
+ achilles:['Achillespees','Kuitheffen met trage zakfase 3×12, rechte en gebogen knie','achilles tendon eccentric heel drop'],
+ heup:['Heup','Zijwaartse beenheffen op je zij 3×15 en heupbrug 3×12','side lying hip abduction glute bridge'],
+ hamstring:['Hamstring','Eenbenige Roemeense deadlift 3×10 en heupbrug 3×12','single leg romanian deadlift hamstring']
+};
+function ytLink(q){return 'https://www.youtube.com/results?search_query='+encodeURIComponent(q);}
+var TDC_WK=[
+ {p:'Basis',f:'Rustig beginnen: kuiten en pezen wennen aan meer volume.',ks:['di'],kl:'2 reeksen',A:['rustig',30,5,'Rustig 30 min + 6 strides'],B:['rustig',30,5,'Rustig 30 min'],D:null,C:['lang',60,10,'Lange loop 60 min, vlak en rustig']},
+ {p:'Basis',f:'Iets meer duur, nog altijd allemaal rustig.',ks:['di','za'],kl:'2 reeksen',A:['rustig',35,6,'Rustig 35 min + 6 strides'],B:['rustig',35,6,'Rustig 35 min'],D:null,C:['lang',75,12,'Lange loop 75 min']},
+ {p:'Basis',f:'Je eerste hellingwerk op de loopband.',ks:['di','za'],kl:'3 reeksen',A:['helling',45,6.5,'45 min: 10 min inlopen, 5\u00d7 (2 min H8 + 2 min wandelen), 15 min uitlopen'],B:['rustig',35,6,'Rustig 35 min'],D:null,C:['lang',90,15,'Lange loop 90 min, eet na 45 minuten iets']},
+ {p:'Herstel',f:'Bewust een stap terug: nu bouwt je lichaam de winst op.',ks:['di','za'],kl:'1 reeks',A:['rustig',35,6,'Rustig 35 min'],B:['rustig',30,5,'Rustig 30 min'],D:null,C:['lang',60,10,'Lange loop 60 min, heel rustig']},
+ {p:'Basis',f:'Langere hellingreeksen en je langste loop tot nu toe.',ks:['di','za'],kl:'3 reeksen',A:['helling',50,7.5,'50 min: 10 min inlopen, 6\u00d7 (2 min H8 + 2 min wandelen), 16 min uitlopen'],B:['rustig',40,6.5,'Rustig 40 min'],D:null,C:['lang',100,16.5,'Lange loop 100 min, test je voeding']},
+ {p:'Basis',f:'Langere herhalingen op de helling.',ks:['di','za'],kl:'3 reeksen',A:['helling',55,8,'55 min: 10 min inlopen, 6\u00d7 (3 min H8 + 2 min wandelen), 15 min uitlopen'],B:['rustig',40,6.5,'Rustig 40 min'],D:null,C:['lang',110,18,'Lange loop 110 min']},
+ {p:'Opbouw',f:'Voor het eerst tempowerk.',ks:['di','za'],kl:'3 reeksen',A:['tempo',60,10.5,'60 min: 15 min inlopen, 2\u00d7 12 min tempo met 6 min rustig ertussen, 15 min uitlopen'],B:['rustig',45,7.5,'Rustig 45 min'],D:null,C:['lang',120,20,'Lange loop 120 min, voor het eerst 2 uur']},
+ {p:'Herstel',f:'Herstelweek met alleen rustig werk.',ks:['di','za'],kl:'1 reeks',A:['rustig',40,6.5,'Rustig 40 min'],B:['rustig',35,6,'Rustig 35 min'],D:null,C:['lang',80,13,'Lange loop 80 min']},
+ {p:'Opbouw',f:'Je vierde loopsessie komt erbij en de brug start.',ks:['di','za'],kl:'3 reeksen',A:['helling',60,9,'60 min: 10 min inlopen, 6\u00d7 (4 min H10 + 2 min wandelen), 14 min uitlopen'],B:['rustig',45,7.5,'Rustig 45 min + 4\u00d7 brug','Brug: omhoog stevig, omlaag gecontroleerd met korte snelle pasjes en voeten onder je heupen. Wandel terug naar boven.'],D:['rustig',30,5,'Rustig 30 min, bewust traag'],C:['lang',135,22,'Lange loop 135 min, wandel alles boven 10%']},
+ {p:'Opbouw',f:'Meer herhalingen op de helling en meer brug.',ks:['di','za'],kl:'3 reeksen',A:['helling',60,9,'60 min: 10 min inlopen, 8\u00d7 (3 min H10 + 2 min wandelen), 10 min uitlopen'],B:['rustig',45,7.5,'Rustig 45 min'],D:['rustig',30,5,'Rustig 30 min'],C:['lang',150,25,'Lange loop 150 min + 10\u00d7 brug aan het einde','De brug op vermoeide benen is het echte dal-effect van de race.']},
+ {p:'Opbouw',f:'De wedstrijd van zondag is een training, geen race.',ks:['di'],kl:'3 reeksen',A:['tempo',55,9.5,'55 min: 15 min inlopen, 3\u00d7 8 min tempo met 3 min rustig ertussen, 10 min uitlopen'],B:['rustig',40,6.5,'Rustig 40 min'],D:null,C:['lang',150,22,'Trailwedstrijd 20 tot 25 km op 85% inspanning','Test vest, voeding en schoenen. Is er geen wedstrijd, doe dan 150 min heuvelig rustig.']},
+ {p:'Herstel',f:'Herstel na de trailwedstrijd.',ks:['di','za'],kl:'1 reeks',A:['rustig',45,7.5,'Rustig 45 min'],B:['rustig',35,6,'Rustig 35 min'],D:null,C:['lang',90,15,'Lange loop 90 min, voel hoe je benen herstellen']},
+ {p:'Specifiek',f:'Vanaf nu train je specifiek: powerhike, brug en langere lange lopen.',ks:['di','za'],kl:'3 reeksen',A:['helling',65,10,'65 min: 15 min inlopen, piramide 2-3-4-3-2 min H10 met 2 min wandelen, 28 min rustig doorlopen','Doe de 4-minutenreeks als powerhike.'],B:['rustig',45,7.5,'Rustig 45 min'],D:['rustig',30,5,'Rustig 30 min'],C:['lang',165,26,'Lange loop 165 min + 15\u00d7 brug aan het einde','Test je racevoeding: 60 g koolhydraten per uur.']},
+ {p:'Specifiek',f:'Eerste lange loop in heuvelig terrein.',ks:['di','za'],kl:'3 reeksen',A:['helling',65,10,'65 min: 15 min inlopen, 6\u00d7 (4 min H10 + 2 min wandelen), 14 min uitlopen','Doe 1 herhaling als powerhike.'],B:['rustig',45,7.5,'Rustig 45 min'],D:['rustig',35,6,'Rustig 35 min'],C:['lang',180,27,'Lange loop 180 min in heuvelig terrein','Ardennen, Voeren, Vlaamse Ardennen of Hoge Kempen. Wandel steile stukken en daal gecontroleerd.']},
+ {p:'Specifiek',f:'Langere herhalingen en meer brug.',ks:['di','za'],kl:'3 reeksen',A:['helling',70,11,'70 min: 15 min inlopen, 5\u00d7 (6 min H10 + 2 min wandelen), 15 min uitlopen','Een van je zwaarste hellingsessies. Houd de laatste herhaling gelijk aan de eerste.'],B:['rustig',50,8.5,'Rustig 50 min'],D:['rustig',30,5,'Rustig 30 min'],C:['lang',195,29,'Lange loop 195 min + 20\u00d7 brug aan het einde','Oefen racevoeding en vest.']},
+ {p:'Herstel',f:'Laatste herstelweek voor de zwaarste weken.',ks:['di','za'],kl:'1 reeks',A:['rustig',50,8.5,'Rustig 50 min'],B:['rustig',40,6.5,'Rustig 40 min'],D:null,C:['lang',100,16,'Lange loop 100 min']},
+ {p:'Specifiek',f:'De zwaarste week van het schema. Je repeteert de race.',ks:['di','za'],kl:'3 reeksen',A:['helling',70,11,'70 min: 15 min inlopen, 2\u00d7 15 min H8 stevig met 5 min wandelen ertussen, 20 min uitlopen','Aanhoudend klimmen, zoals naar de Mont Sainte-Odile.'],B:['rustig',50,8.5,'Rustig 50 min'],D:['rustig',35,6,'Rustig 35 min'],C:['lang',210,31,'Lange loop 210 min in heuvelig terrein, minstens 800 D+','Loop in racekledij en met racevoeding. Je belangrijkste training.']},
+ {p:'Piek',f:'Laatste grote week. Daarna gaat het volume omlaag.',ks:['di','za'],kl:'3 reeksen',A:['helling',60,9,'60 min: 10 min inlopen, 6\u00d7 (4 min H10 + 2 min wandelen), 14 min uitlopen'],B:['rustig',45,7.5,'Rustig 45 min'],D:['rustig',30,5,'Rustig 30 min'],C:['lang',225,33,'Lange loop 225 min in heuvelig terrein','Je mag korter gaan (180 min) als je moe of geblesseerd bent.']},
+ {p:'Specifiek',f:'Tempo en een iets kortere lange loop om te verteren.',ks:['di','za'],kl:'3 reeksen',A:['tempo',65,11,'65 min: 15 min inlopen, 3\u00d7 8 min tempo met 3 min rustig ertussen, 20 min uitlopen'],B:['rustig',45,7.5,'Rustig 45 min'],D:['rustig',30,5,'Rustig 30 min'],C:['lang',180,28,'Lange loop 180 min, alles in racetenue']},
+ {p:'Afbouw',f:'Volume omlaag, de scherpte blijft.',ks:['di'],kl:'1 reeks',A:['helling',50,8,'50 min: 15 min inlopen, 4\u00d7 (3 min H10 + 2 min wandelen), 15 min uitlopen'],B:['rustig',40,6.5,'Rustig 40 min'],D:null,C:['lang',120,19.5,'Lange loop 120 min, rustig','Vanaf nu geen nieuwe schoenen of voeding meer testen.']},
+ {p:'Racewek',f:'Je doet bijna niets en staat fris aan de start.',custom:true}
+];
+var PH={Basis:'b',Opbouw:'o',Specifiek:'s',Herstel:'h',Piek:'s',Afbouw:'a',Racewek:'r'};
+var TNAME={rustig:'Rustige duurloop',helling:'Hellingtraining',tempo:'Tempotraining',interval:'Intervaltraining',lang:'Lange loop',kracht:'Krachttraining'};
+function thousands(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+var TDC={name:'Trail des Celtes',dist:47,gain:1600,date:'2027-05-16',time:null,kind:'trail',preset:'tdc'};
+var QUAL=['helling','tempo','interval','lang'];
+function sess(a){return {t:a[0],min:a[1],km:a[2],title:a[3],ex:a[4]||''};}
+function rest(){return {t:'rust',min:0,km:0,title:'Rust',ex:''};}
+function kr(kl){return {t:'kracht',min:20,km:0,title:'Kracht 20 min, '+kl+' per oefening',ex:''};}
+var CAND={2:['di','vr'],3:['di','za'],4:['di','za'],5:['vr']};
+var DIDX={di:1,wo:2,do:3,vr:4,za:5,zo:6};
+
+/* ---------- state ---------- */
+var S={setup:false,goal:null,plan:null,hmNow:'2:00:00',hmBest:'',baseLong:60,baseKm:15,ready:{},pain:[],trial:null,log:{},acts:[],adj:{rep:[],skip:[]},freqAll:null,strAll:null,freq:{},str:{},strava:{at:null,n:0}};
+var loaded=false, ref=null, mode='local', saveTimer=null, openDays={}, openWeeks={}, stravaMsg=null, syncing=false;
+var TODAY=midnight(new Date());
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function merge(d){
+  if(!d||typeof d!=='object') return;
+  ['hmNow','hmBest'].forEach(function(k){if(typeof d[k]==='string') S[k]=d[k];});
+  if(typeof d.setup==='boolean') S.setup=d.setup;
+  if(d.goal&&typeof d.goal==='object'&&d.goal.dist>0&&d.goal.date) S.goal=d.goal;
+  if(d.plan&&d.plan.start&&d.plan.nw>=2) S.plan=d.plan;
+  if(S.setup&&!S.goal){S.goal=clone(TDC);S.plan={start:'2026-12-21',nw:21};}
+  if(typeof d.baseLong==='number'&&d.baseLong>0) S.baseLong=d.baseLong;
+  if(typeof d.baseKm==='number'&&d.baseKm>=0) S.baseKm=d.baseKm;
+  if(d.ready&&typeof d.ready==='object') S.ready=d.ready;
+  if(Array.isArray(d.pain)) S.pain=d.pain;
+  if(Array.isArray(d.acts)) S.acts=d.acts;
+  if(d.trial&&typeof d.trial==='object') S.trial=d.trial;
+  if(d.log&&typeof d.log==='object') S.log=d.log;
+  if(d.adj&&Array.isArray(d.adj.rep)&&Array.isArray(d.adj.skip)) S.adj=d.adj;
+  if(d.freqAll===null||typeof d.freqAll==='number') S.freqAll=d.freqAll;
+  if(d.strAll===null||typeof d.strAll==='number') S.strAll=d.strAll;
+  if(d.freq&&typeof d.freq==='object') S.freq=d.freq;
+  if(d.str&&typeof d.str==='object') S.str=d.str;
+  if(d.strava&&typeof d.strava==='object') S.strava=d.strava;
+}
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(function(){
+    if(!loaded) return;
+    try{
+      if(mode==='db'&&ref){ref.set(clone(S)).catch(function(){});}
+      else{localStorage.setItem('trailcoach.v2',JSON.stringify(S));}
+    }catch(e){}
+  },500);
+}
+function change(fn){fn();save();render();}
+
+/* ---------- goal and plan ---------- */
+var GOAL=TDC, START=new Date(2026,11,21), RACE=new Date(2027,4,16), NW=21, WK=null;
+function riegel(t1,d1,d2){return t1*Math.pow(d2/d1,1.06);}
+function effKm(){return GOAL.dist+(GOAL.gain||0)/100;}
+function isTrail(){return GOAL.kind==='trail';}
+function planFor(goal){
+  if(goal.preset==='tdc'&&goal.date===TDC.date) return {start:'2026-12-21',nw:21};
+  var race=parseDate(goal.date), raceMon=mondayOf(race), thisMon=mondayOf(new Date());
+  var avail=Math.round(daysBetween(thisMon,raceMon)/7)+1;
+  var nw=clamp(avail,4,24);
+  return {start:iso(addDays(raceMon,-7*(nw-1))),nw:nw,short:avail<8};
+}
+function initPlan(){
+  GOAL=S.goal||TDC;
+  var pl=S.plan||planFor(GOAL);
+  RACE=parseDate(GOAL.date); START=parseDate(pl.start); NW=pl.nw;
+  WK=(GOAL.preset==='tdc'&&NW===21&&GOAL.date===TDC.date)?TDC_WK:genWK();
+  ALL=null; DEF=null;
+}
+function kmOf(t,min){var f=t==='helling'?0.88:(t==='tempo'||t==='interval'?1.05:1); return r05(min/6*f);}
+function mk(t,min,title,ex){return [t,min,kmOf(t,min),title,ex||''];}
+function genWK(){
+  var trail=isTrail(), dist=GOAL.dist, gain=GOAL.gain||0, hilly=trail&&gain/dist>=10;
+  var hm=parseT(S.hmNow)||7200;
+  var raceMin=riegel(hm,21.0975,effKm())*(trail?1.08:1.03)/60;
+  var peak=clamp(r5(55+0.5*raceMin),60,240);
+  var L0=clamp(r5((S.baseLong||60)*0.9),35,peak);
+  var peakW=NW>=8?NW-3:NW-2, D0=Math.ceil(NW*0.4);
+  var out=[], lastL=L0;
+  for(var n=1;n<=NW;n++){
+    if(n===NW){out.push({p:'Racewek',f:'Je doet bijna niets en staat fris aan de start.',custom:true});continue;}
+    var isTap=n===NW-1, isRec=(n%4===0&&n<NW-3&&n!==peakW);
+    var p=clamp((n-1)/Math.max(1,peakW-1),0,1), L;
+    if(isTap) L=r5(peak*0.55);
+    else if(n===NW-2&&NW>=8) L=r5(peak*0.85);
+    else if(isRec) L=Math.max(30,r5(lastL*0.7));
+    else{L=Math.min(r5(L0+(peak-L0)*p),r5(lastL*1.12+5)); L=Math.max(L,30);}
+    if(!isRec&&!isTap) lastL=L;
+    var qt=trail?(n%3===0?'tempo':'helling'):(dist<=10?(n%2===0?'interval':'tempo'):'tempo');
+    var pq=isTap?0.4:p, A;
+    if(isRec){A=mk('rustig',35,'Rustig 35 min + 6 strides');}
+    else if(qt==='helling'){
+      var r=Math.round(4+4*pq), t=Math.round(2+3*pq), m=10+r*(t+2)+10;
+      A=mk('helling',m,m+' min: 10 min inlopen, '+r+'× ('+t+' min '+(pq>0.5?'H10':'H8')+' + 2 min wandelen), 10 min uitlopen');
+    }else if(qt==='interval'){
+      var r2=Math.round(5+3*pq), m2=15+r2*5+10;
+      A=mk('interval',m2,m2+' min: 15 min inlopen, '+r2+'× (3 min vlot + 2 min rustig), 10 min uitlopen');
+    }else{
+      var k=Math.round(2+pq*1.5), t2=Math.round(8+pq*8), m3=15+k*t2+(k-1)*3+10;
+      A=mk('tempo',m3,m3+' min: 15 min inlopen, '+k+'× '+t2+' min tempo met 3 min rustig ertussen, 10 min uitlopen');
+    }
+    var bm=isRec?30:r5(clamp(0.45*L,30,75));
+    var B=mk('rustig',bm,'Rustig '+bm+' min');
+    var D=(n>=D0&&!isRec&&!isTap)?mk('rustig',30,'Rustig 30 min'):null;
+    var ctitle='Lange loop '+L+' min'+(hilly?' in heuvelig terrein':''), cex='';
+    if(!isRec&&!isTap&&dist>=21&&!trail&&p>0.6) ctitle+=', laatste 20 min op wedstrijdtempo';
+    if(!isRec&&!isTap&&n>=peakW-1&&dist>=21) cex='Test je racevoeding en schoenen: 60 g koolhydraten per uur.';
+    if(isTap) cex='Vanaf nu geen nieuwe schoenen of voeding meer testen.';
+    var C=mk('lang',L,ctitle,cex);
+    var ph=isTap?'Afbouw':isRec?'Herstel':n===peakW?'Piek':p<0.34?'Basis':p<0.67?'Opbouw':'Specifiek';
+    var fo={Basis:'Rustig opbouwen: je pezen en spieren wennen aan meer volume.',Opbouw:'Meer werk, meer prikkel. Houd de rustige loopjes echt rustig.',Specifiek:'Vanaf nu train je steeds meer als op de wedstrijd.',Herstel:'Bewust een stap terug: nu bouwt je lichaam de winst op.',Piek:'Je zwaarste week. Daarna gaat het volume omlaag.',Afbouw:'Volume omlaag, de scherpte blijft.'}[ph];
+    out.push({p:ph,f:fo,ks:['di','za'].slice(0,isTap?1:2),kl:(isRec||isTap)?'1 reeks':(p<0.34?'2 reeksen':'3 reeksen'),A:A,B:B,D:D,C:C});
+  }
+  return out;
+}
+function defRuns(n){var w=WK[n-1]; return w.custom?3:(w.D?4:3);}
+function defStr(n){var w=WK[n-1]; return w.custom?0:w.ks.length;}
+
+/* ---------- plan maths ---------- */
+function planMap(){
+  var m=[0];
+  for(var c=1;c<=NW;c++){
+    var n;
+    if(c>=NW-1) n=c;
+    else if(S.adj.rep.indexOf(c)>=0) n=m[c-1]||1;
+    else if(S.adj.skip.indexOf(c)>=0) n=(m[c-1]||0)+2;
+    else n=(m[c-1]||0)+1;
+    if(c<NW-1) n=Math.min(Math.max(n,1),NW-2);
+    m[c]=n;
+  }
+  return m;
+}
+function paces(){
+  var t=parseT(S.hmNow)||5880;
+  var hm=t/21.0975;
+  return {hm:hm,easy:hm+80,tempo:hm-4,lang:hm+100};
+}
+function scale(){return 360/paces().easy;}
+function painHot(){
+  var cnt={};
+  S.pain.forEach(function(p){var dd=daysBetween(parseDate(p.d),TODAY); if(dd>=0&&dd<=14) cnt[p.w]=(cnt[p.w]||0)+1;});
+  return Object.keys(cnt).filter(function(k){return cnt[k]>=2;});
+}
+function readySwap(date){
+  var r=S.ready[iso(date)]; if(!r) return false;
+  return (r.s||0)+(r.l||0)>=3||(r.l||0)>=2;
+}
+function swapReason(d){
+  if(QUAL.indexOf(d.t)<0) return null;
+  if(readySwap(d.date)) return 'na je check van vandaag';
+  if(d.t!=='lang'&&d.date>=TODAY&&daysBetween(TODAY,d.date)<=7&&painHot().length) return 'wegens herhaalde stijfheid';
+  return null;
+}
+function raceDay(ri,off){
+  if(off===0) return {t:'race',min:300,km:GOAL.dist,title:GOAL.preset==='tdc'?'RACE, start 07:00 in Barr':'WEDSTRIJD: '+(GOAL.name||(fmtNum(GOAL.dist)+' km')),ex:''};
+  return null;
+}
+function computeAll(useDef){
+  var m=planMap(), f=scale(), out=[null], hist=[], base=S.baseLong||60;
+  for(var c=1;c<=NW;c++){
+    var n=m[c], w=WK[n-1], week, dates=[];
+    for(var i=0;i<7;i++) dates.push(addDays(START,7*(c-1)+i));
+    if(w.custom){
+      var ri=(RACE.getDay()+6)%7, rd=[];
+      for(var q=0;q<7;q++){
+        var off=ri-q, ds;
+        if(off===0) ds=raceDay(ri,0);
+        else if(off<0) ds=rest();
+        else if(off===1) ds=sess(['rustig',15,2.5,'Rustig 15 min, shakeout','Bereid je voeding en kledij voor.']);
+        else if(off===3) ds=sess(['rustig',25,4,'Rustig 25 min + 3 strides']);
+        else if(off===5) ds=sess(['rustig',35,6,'Rustig 35 min + 4 strides']);
+        else ds=rest();
+        rd.push(ds);
+      }
+      week={n:n,runs:3,strN:0,fixed:true,days:rd,longMin:0};
+      hist.push(0);
+    }else{
+      var def=defRuns(n);
+      var runs=useDef?def:clamp(S.freq[c]!=null?S.freq[c]:(S.freqAll!=null?S.freqAll:def),2,5);
+      var cand=CAND[runs];
+      var sw=useDef?defStr(n):(S.str[c]!=null?S.str[c]:(S.strAll!=null?S.strAll:defStr(n)));
+      var strN=clamp(sw,0,Math.min(2,cand.length));
+      var A=sess(w.A),B=sess(w.B),C=sess(w.C);
+      var D=w.D?sess(w.D):sess(['rustig',30,5,'Rustig 30 min']);
+      var E=sess(['rustig',30,5,'Rustig 30 min extra']);
+      var refL=base; for(var k=Math.max(0,hist.length-4);k<hist.length;k++) refL=Math.max(refL,hist[k]);
+      var lim=Math.min(r5(1.12*refL),useDef?9999:(runs<=2?150:(runs===3?195:9999)));
+      var race=C.title.indexOf('Trailwedstrijd')===0;
+      var capped=false;
+      if(!race&&C.min>lim){C.km=C.km*lim/C.min; C.title=C.title.replace(/\d+ min/,lim+' min'); C.min=lim; capped=true;}
+      hist.push(C.min);
+      var d=[rest(),rest(),rest(),rest(),rest(),rest(),rest()];
+      if(runs===2){d[2]=A;d[6]=C;}
+      else if(runs===3){d[2]=A;d[3]=B;d[6]=C;}
+      else if(runs===4){d[2]=A;d[3]=B;d[4]=D;d[6]=C;}
+      else{d[1]=E;d[2]=A;d[3]=B;d[5]=D;d[6]=C;}
+      for(var s=0;s<strN;s++) d[DIDX[cand[s]]]=kr(w.kl);
+      week={n:n,runs:runs,strN:strN,fixed:false,days:d,longMin:C.min,capped:capped};
+    }
+    var mins=0;
+    week.days=week.days.map(function(x,i){
+      var y=Object.assign({},x,{date:dates[i],n:n,kl:w.kl});
+      if(y.t!=='race'&&y.t!=='rust'&&y.t!=='kracht') y.km=r05(x.km*f);
+      var why=useDef?null:swapReason(y);
+      if(why){var nm=Math.min(y.min,40); y.km=r05(y.km*nm/y.min); y.orig=y.t; y.t='rustig'; y.min=nm; y.title='Rustig '+nm+' min, omgezet ('+why+')'; y.ex='De zware sessie schuift niet op: je haalt niets in. Ga gewoon verder met het schema.'; y.swapped=true;}
+      if(y.t!=='rust'&&y.t!=='kracht'&&y.t!=='race') mins+=y.min;
+      return y;
+    });
+    week.runMin=mins;
+    out[c]=week;
+  }
+  return out;
+}
+var ALL=null, DEF=null;
+function PL(){return ALL||(ALL=computeAll(false));}
+function PD(){return DEF||(DEF=computeAll(true));}
+function weekDays(c){return PL()[c].days;}
+function weekPlanKm(c){return weekDays(c).reduce(function(s,d){return s+(d.t==='race'?0:d.km);},0);}
+function weekDoneKm(c){
+  var s=0;
+  for(var i=0;i<7;i++){var l=S.log[iso(addDays(START,7*(c-1)+i))]; if(l&&l.km) s+=l.km;}
+  return s;
+}
+function calWeek(){return Math.floor(daysBetween(START,TODAY)/7)+1;}
+function anyLog(){return Object.keys(S.log).some(function(k){return S.log[k]&&S.log[k].km>0;});}
+function logKm(d){var l=S.log[iso(d)]; return l&&l.km>0?l.km:0;}
+
+/* ---------- readiness and forecast ---------- */
+function actualMinutes(c){
+  var s=0, pc=paces().easy/60;
+  for(var i=0;i<7;i++) s+=logKm(addDays(START,7*(c-1)+i))*pc;
+  return s;
+}
+function actualLong(c){
+  var mx=0, pc=paces().easy/60;
+  for(var i=0;i<7;i++) mx=Math.max(mx,logKm(addDays(START,7*(c-1)+i))*pc);
+  return mx;
+}
+function readiness(){
+  var cur=calWeek(), an=anyLog(), now=PL(), rf=PD();
+  var H=0,Hr=0,T=0,Tr=0,L=0,Lr=0, h0=Math.max(1,NW-9), h1=Math.max(h0,NW-2), cnt=h1-h0+1;
+  for(var c=h0;c<=h1;c++){var past=an&&c<cur; H+=past?actualMinutes(c):now[c].runMin; Hr+=rf[c].runMin;}
+  for(var c2=1;c2<=NW-2;c2++){
+    var p2=an&&c2<cur;
+    T+=p2?actualMinutes(c2):now[c2].runMin; Tr+=rf[c2].runMin;
+    L=Math.max(L,p2?actualLong(c2):now[c2].longMin); Lr=Math.max(Lr,rf[c2].longMin);
+  }
+  var Hn=Hr>0?Math.min(1,H/Hr):1, Ln=Lr>0?Math.min(1,L/Lr):1, Cn=Tr>0?Math.min(1,T/Tr):1;
+  return {r:0.4*Hn+0.4*Ln+0.2*Cn,H:H/cnt,Hr:Hr/cnt,L:L,Lr:Lr,Hn:Hn,Ln:Ln,Cn:Cn};
+}
+function forecast(){
+  var eff=effKm(), now=parseT(S.hmNow), best=parseT(S.hmBest), tr=isTrail();
+  var cons=null, opt=null;
+  if(S.trial&&S.trial.t&&S.trial.d){cons=riegel(S.trial.t,S.trial.d+(S.trial.dp||0)/100,eff)*(tr?1.03:1.0);}
+  else if(now){cons=riegel(now,21.0975,eff)*(tr?1.08:1.03);}
+  if(best) opt=riegel(best,21.0975,eff)*(tr?1.07:1.0);
+  if(!cons&&opt) cons=opt*1.1;
+  if(!opt&&cons) opt=cons*0.92;
+  if(opt>cons) opt=cons*0.95;
+  var rd=readiness();
+  var kk=GOAL.dist<=10?0.12:(GOAL.dist<=21.2?0.2:(GOAL.dist<=42.3?0.3:0.35));
+  var m=1+kk*(1-rd.r);
+  opt*=m; cons*=m*(1+0.1*(1-rd.r));
+  return {opt:opt,mid:Math.sqrt(opt*cons),cons:cons,rd:rd,m:m};
+}
+function feasibility(f){
+  var rd=f.rd;
+  if(rd.r>=0.9&&rd.Ln>=0.9) return {k:'ok',l:'Goed',t:'Je schema komt overeen met het volledige basisschema: een stabiel volume en een lange training op het niveau dat bij je doel past.'};
+  if(rd.r>=0.7&&rd.Ln>=0.7) return {k:'warn',l:'Redelijk',t:'Je traint minder dan het basisschema. Finishen is realistisch, maar reken op een tragere tweede helft. Je tijd van '+fmtHM(f.mid)+' is een verwachting met meer onzekerheid.'};
+  return {k:'bad',l:'Onzeker',t:'Met dit volume is finishen nog haalbaar, maar een snelle tijd is niet realistisch. Je loopt vooral op je basisconditie en wandelt meer. Verhoog je trainingstijd in de zwaarste weken, of stel je doel bij naar rustig uitlopen.'};
+}
+function goalVerdict(f){
+  if(!GOAL.time) return null;
+  var g=GOAL.time;
+  if(g>=f.cons) return {k:'ok',t:'Doeltijd '+fmtHM(g)+': realistisch, ook in het voorzichtige scenario.'};
+  if(g>=f.mid) return {k:'ok',t:'Doeltijd '+fmtHM(g)+': haalbaar als alles volgens plan loopt.'};
+  if(g>=f.opt) return {k:'warn',t:'Doeltijd '+fmtHM(g)+': ambitieus. Alleen haalbaar in het optimistische scenario.'};
+  return {k:'bad',t:'Doeltijd '+fmtHM(g)+': sneller dan wat je nu realistisch kunt ('+fmtHM(f.opt)+' optimistisch). Overweeg een zachter doel.'};
+}
+
+/* ---------- load and overtraining ---------- */
+function sumKm(from,to){var s=0,n=daysBetween(from,to); for(var i=0;i<=n;i++) s+=logKm(addDays(from,i)); return s;}
+function loadData(){
+  if(!anyLog()) return null;
+  var rows=[], flags=[];
+  var last7=sumKm(addDays(TODAY,-6),TODAY), prev7=sumKm(addDays(TODAY,-13),addDays(TODAY,-7));
+  var chronic=sumKm(addDays(TODAY,-34),addDays(TODAY,-7))/4;
+  var c=calWeek();
+  if(c>=1&&c<=NW){
+    var P=weekPlanKm(c), D=weekDoneKm(c), r=P>0?D/P:0, st='ok', tx='Op schema';
+    if(r>1.3){st='bad';tx='Ver boven plan';flags.push({k:'bad',t:'Je loopt ver boven je weekplan',m:'Je zit op '+Math.round(r*100)+'% van de geplande kilometers deze week. Dat is geen extra winst: houd het bij het plan en neem rust.'});}
+    else if(r>1.15){st='warn';tx='Boven plan';flags.push({k:'warn',t:'Boven je weekplan',m:Math.round(r*100)+'% van de geplande kilometers deze week. Houd je aan het schema.'});}
+    else if(r<0.5&&TODAY.getDay()===0){st='info';tx='Onder plan';}
+    rows.push({l:'Deze week t.o.v. plan',v:fmtNum(D)+' van '+fmtNum(P)+' km',s:st,t:tx});
+  }
+  if(prev7>=5){
+    var g=last7/prev7-1, s2='ok', t2='Rustige stijging';
+    if(g>1){s2='bad';t2='Zeer grote piek';flags.push({k:'bad',t:'Zeer grote stijging t.o.v. vorige week',m:'Je liep '+Math.round(g*100)+'% meer dan in de 7 dagen daarvoor. Onderzoek koppelt zulke sprongen aan meer blessures. Neem een paar rustdagen.'});}
+    else if(g>0.3){s2='warn';t2='Grote piek';flags.push({k:'warn',t:'Grote stijging t.o.v. vorige week',m:'Je liep '+Math.round(g*100)+'% meer dan in de 7 dagen daarvoor. Bouw rustiger op.'});}
+    else if(g<-0.3){s2='info';t2='Duidelijk minder';}
+    rows.push({l:'Laatste 7 dagen t.o.v. de 7 daarvoor',v:(g>=0?'+':'')+Math.round(g*100)+'%',s:s2,t:t2});
+  }
+  if(chronic>=5){
+    var ratio=last7/chronic, s3='ok', t3='In de gewenste zone';
+    if(ratio>1.5){s3='bad';t3='Zeer hoog';flags.push({k:'bad',t:'Acute belasting ver boven je gewoonte',m:'Je laatste 7 dagen zijn '+ratio.toFixed(1).replace('.',',')+'× je gemiddelde van de 4 weken ervoor. Dit wordt in de praktijk als risicovol gezien, al is de maat wetenschappelijk omstreden.'});}
+    else if(ratio>1.3){s3='warn';t3='Hoog';flags.push({k:'warn',t:'Acute belasting hoger dan je gewoonte',m:'Je laatste 7 dagen zijn '+ratio.toFixed(1).replace('.',',')+'× je gemiddelde van de 4 weken ervoor. Doe het rustig aan.'});}
+    else if(ratio<0.8){s3='info';t3='Laag';}
+    rows.push({l:'Laatste 7 dagen t.o.v. 4-wekengemiddelde',v:ratio.toFixed(2).replace('.',','),s:s3,t:t3});
+  }
+  var base=(S.baseLong||60)*60/paces().easy, bigK=0, bigD=null;
+  for(var i=0;i<7;i++){var d=addDays(TODAY,-i), k=logKm(d); if(k>bigK){bigK=k;bigD=d;}}
+  if(bigK>0){
+    var refK=base;
+    for(var j=1;j<=30;j++){refK=Math.max(refK,logKm(addDays(bigD,-j)));}
+    var q=bigK/refK, s4='ok', t4='Binnen 10%';
+    if(q>1.3){s4='bad';t4='Piek van meer dan 30%';flags.push({k:'bad',t:'Veel langere sessie dan je gewend bent',m:'Je liep '+fmtNum(bigK)+' km, terwijl je langste loop in de 30 dagen ervoor '+fmtNum(refK)+' km was. Een enkele sessie die meer dan 10% langer is dan je langste loop van de laatste 30 dagen verhoogt het blessurerisico merkbaar.'});}
+    else if(q>1.1){s4='warn';t4='Meer dan 10% langer';flags.push({k:'warn',t:'Langste sessie meer dan 10% langer',m:'Je liep '+fmtNum(bigK)+' km tegenover een langste loop van '+fmtNum(refK)+' km in de 30 dagen ervoor. Bouw je lange loop in kleinere stappen op.'});}
+    rows.push({l:'Langste sessie t.o.v. langste loop van 30 dagen',v:fmtNum(bigK)+' km ('+Math.round(q*100)+'%)',s:s4,t:t4});
+  }
+  var days=0; for(var x=0;x<7;x++) if(logKm(addDays(TODAY,-x))>0) days++;
+  var s5='ok', t5='Genoeg rust';
+  if(days>=6){s5='bad';t5='Bijna geen rust';flags.push({k:'bad',t:'Bijna geen rustdagen',m:'Je liep op '+days+' van de laatste 7 dagen. Plan minstens 2 rustdagen per week, ook bij een goed gevoel.'});}
+  else if(days>=5){s5='warn';t5='Weinig rust';flags.push({k:'warn',t:'Weinig rustdagen',m:'Je liep op '+days+' van de laatste 7 dagen. Het schema heeft er meer.'});}
+  rows.push({l:'Loopdagen in de laatste 7 dagen',v:String(days),s:s5,t:t5});
+  return {rows:rows,flags:flags};
+}
+function planRamp(){
+  var out=[], hist=[S.baseKm>=0?S.baseKm:12];
+  for(var c=1;c<NW;c++){
+    var km=weekPlanKm(c), rf=Math.max.apply(null,hist.slice(-3)), g=rf>0?km/rf-1:(km>0?1:0);
+    if(g>0.3) out.push({c:c,g:g,km:km,ref:rf});
+    hist.push(km);
+  }
+  return out;
+}
+
+/* ---------- advice ---------- */
+function advice(){
+  var out=[], c=calWeek(), p=planMap(), an=anyLog();
+  if(daysBetween(TODAY,RACE)<0){out.push({k:'ok',t:'De wedstrijd is voorbij',m:'Neem een week of twee rust voor je weer structureel traint.'});return out;}
+  var ld=loadData();
+  if(ld) ld.flags.forEach(function(x){out.push(x);});
+  var c0=Math.max(c,1);
+  planRamp().forEach(function(x){
+    if(x.c<c0||x.c>c0+1) return;
+    var pct=Math.round(x.g*100), big=x.g>1;
+    var a=PL()[x.c].runs>2?{l:'Zet week '+x.c+' op 2 loopsessies',f:function(){change(function(){S.freq[x.c]=2;});}}:null;
+    out.push({k:big?'bad':'warn',t:'Week '+x.c+' is een grote stap omhoog (+'+pct+'%)',m:'Je plant '+Math.round(x.km)+' km, terwijl je hoogste week van de 3 weken ervoor '+Math.round(x.ref)+' km is. Sprongen boven 30% gaan samen met meer blessures. Kies minder sessies in die week of begin rustiger.',a:a});
+  });
+  if(c<1) out.push({k:'info',t:'Start over '+daysBetween(TODAY,START)+' dagen',m:'Je schema begint op maandag '+dlabel(START)+'. Tot dan mag je 2 of 3 korte rustige loopjes van 30 minuten doen, zonder extra kwaliteit.'});
+  if(!an&&c>=1) out.push({k:'info',t:'Nog geen trainingen gelogd',m:'Koppel Strava of vink je trainingen af. Dan stuur ik het schema bij als je achterloopt, en zie je hier ook of je te veel doet.'});
+  if(c>=2&&c<=NW&&an){
+    var w=c-1, P=weekPlanKm(w), D=weekDoneKm(w), r=P>0?D/P:1;
+    var r2=null; if(c-2>=1){var P2=weekPlanKm(c-2); r2=P2>0?weekDoneKm(c-2)/P2:1;}
+    var rep={l:'Herhaal vorige week',f:function(){change(function(){if(S.adj.rep.indexOf(c)<0&&c<NW-1) S.adj.rep.push(c);});}};
+    if(r<0.7&&r2!==null&&r2<0.7) out.push({k:'bad',t:'Twee weken op rij onder het plan',m:'Je liep '+Math.round(r*100)+'% en '+Math.round(r2*100)+'% van de geplande kilometers. Herhaal deze week en schrap een opbouwweek, zodat je niet te snel opbouwt. De afbouw voor de race blijft staan. Je prognose is hierop aangepast.',a:rep});
+    else if(r<0.7) out.push({k:'warn',t:'Vorige week '+Math.round(r*100)+'% van het plan',m:'Dat kan na een drukke week. Herhaal vorige week als je het gevoel hebt dat je achterloopt, of ga door als je gewoon weinig tijd had.',a:rep});
+    else if(r>=0.85&&r<=1.15) out.push({k:'ok',t:'Vorige week op schema',m:Math.round(r*100)+'% van de geplande kilometers. Goed bezig.'});
+  }
+  if(c>=1&&c<=NW&&an){
+    var miss=[];
+    weekDays(c).forEach(function(d){
+      if(d.date<TODAY&&d.t!=='rust'&&d.t!=='kracht'){var l=S.log[iso(d.date)]; if(!l||!l.done) miss.push(DAG[(d.date.getDay()+6)%7]+' '+dlabel(d.date));}
+    });
+    if(miss.length) out.push({k:'info',t:'Niet gelogd deze week',m:miss.join(', ')+'. Gemiste sessies haal je niet in: ga gewoon verder met de volgende. Heb je ze wel gelopen, log ze dan.'});
+  }
+  if(S.strava&&S.strava.at&&c>=1){
+    var last=null; Object.keys(S.log).forEach(function(k){var l=S.log[k]; if(l.done&&l.km>0&&(!last||k>last)) last=k;});
+    if(last){var gap=daysBetween(parseDate(last),TODAY); if(gap>=8) out.push({k:'warn',t:gap+' dagen geen loopactiviteit',m:'Pak het schema weer op met een rustige sessie. Bij langere pauzes herhaal je de laatste herstelweek.'});}
+  }
+  var f=forecast(), fe=feasibility(f);
+  if(fe.k!=='ok') out.push({k:fe.k==='bad'?'bad':'warn',t:fe.k==='bad'?'Bouw je volume op':'Je traint minder dan het basisschema',m:fe.t});
+  var dropped=[]; for(var n=1;n<=NW-2;n++){if(p.slice(1,NW-1).indexOf(n)<0) dropped.push(n);}
+  if(dropped.length) out.push({k:'info',t:'Schema aangepast',m:'Week '+dropped.join(', ')+' van het basisschema vervalt zodat de afbouw op tijd start.',a:{l:'Zet schema terug',f:function(){change(function(){S.adj={rep:[],skip:[]};});}}});
+  if(!out.length) out.push({k:'ok',t:'Alles op schema',m:'Volg de sessies van deze week. Ik geef hier advies zodra er iets afwijkt.'});
+  return out;
+}
+function fitWeek(c,budget){
+  var sf=S.freq[c], ss=S.str[c], best=2;
+  for(var r=5;r>=2;r--){
+    S.freq[c]=r; S.str[c]=0;
+    var m=computeAll(false)[c].runMin;
+    if(m<=budget){best=r;break;}
+  }
+  if(sf==null) delete S.freq[c]; else S.freq[c]=sf;
+  if(ss==null) delete S.str[c]; else S.str[c]=ss;
+  return best;
+}
+function nextSession(){
+  var c=calWeek(); if(c>NW) return null;
+  if(c<1) c=1;
+  for(var w=c;w<=Math.min(NW,c+1);w++){
+    var ds=weekDays(w);
+    for(var i=0;i<ds.length;i++){if(ds[i].t!=='rust'&&ds[i].date>=TODAY) return ds[i];}
+  }
+  return null;
+}
+function typeText(t){
+  var pc=paces();
+  return (U[t]||'').replace('{easy}',fmtPace(pc.easy)).replace('{tempo}',fmtPace(pc.tempo-5)+' tot '+fmtPace(pc.tempo+5)).replace('{lang}',fmtPace(pc.easy+15)+' tot '+fmtPace(pc.easy+60));
+}
+
+/* ---------- Strava ---------- */
+function unwrap(res){
+  var p=res;
+  if(p&&p.payload!==undefined) p=p.payload;
+  if(p&&Array.isArray(p.content)) p=p.content.map(function(c){return c&&c.text||'';}).join('');
+  if(typeof p==='string'){try{p=JSON.parse(p);}catch(e){return null;}}
+  return p;
+}
+function arrOf(p,keys){
+  if(Array.isArray(p)) return p;
+  if(p&&typeof p==='object'){
+    for(var i=0;i<keys.length;i++){if(Array.isArray(p[keys[i]])) return p[keys[i]];}
+    var vals=Object.keys(p).map(function(k){return p[k];});
+    for(var j=0;j<vals.length;j++){if(Array.isArray(vals[j])) return vals[j];}
+  }
+  return [];
+}
+async function stravaCall(tool,input){
+  if(typeof claude==='undefined') throw new Error('nomcp');
+  var mcp=await claude.use('mcp');
+  if(!mcp||typeof mcp.callTool!=='function') throw new Error('nomcp');
+  try{return await mcp.callTool('Strava',tool,input);}
+  catch(e1){
+    try{return await mcp.callTool({server:'Strava',tool:tool,input:input});}
+    catch(e2){throw e1;}
+  }
+}
+function parseActs(list){
+  var out=[];
+  list.forEach(function(a){
+    if(!a||typeof a!=='object') return;
+    var sp=String(a.sport_type||a.type||'').toLowerCase();
+    var raw=a.start_local||a.start_date_local||a.start_date||a.date; if(!raw) return;
+    var d=String(raw).slice(0,10); if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+    var sm=a.summary&&typeof a.summary==='object'?a.summary:a;
+    var type=sp.indexOf('run')>=0?(sp.indexOf('trail')>=0?'trail':'run'):((sp==='weighttraining'||sp==='workout'||sp==='crossfit')?'str':null);
+    if(!type) return;
+    var dist=typeof sm.distance==='number'?sm.distance/1000:0;
+    var sec=sm.moving_time||sm.elapsed_time||0;
+    if(type!=='str'&&!(dist>0.3)) return;
+    out.push({id:String(a.id||(d+String(raw))),d:d,name:String(a.name||'').slice(0,60),type:type,km:Math.round(dist*100)/100,min:Math.round(sec/60),elev:Math.round(sm.elevation_gain||sm.total_elevation_gain||0)});
+  });
+  return out;
+}
+function mergeActs(acts){
+  var by={}; S.acts.forEach(function(a){by[a.id]=a;}); acts.forEach(function(a){by[a.id]=a;});
+  S.acts=Object.keys(by).map(function(k){return by[k];}).sort(function(a,b){return a.d<b.d?1:(a.d>b.d?-1:0);}).slice(0,150);
+}
+function applyLogs(){
+  var g={};
+  S.acts.forEach(function(a){
+    var x=g[a.d]||(g[a.d]={km:0,min:0,elev:0,name:'',st:false});
+    if(a.type==='str'){x.st=true;return;}
+    x.km+=a.km; x.min+=a.min; x.elev+=a.elev; if(!x.name) x.name=a.name;
+  });
+  Object.keys(g).forEach(function(d){
+    var cur=S.log[d]; if(cur&&cur.src==='manual') return;
+    var x=g[d];
+    if(x.km>0) S.log[d]={km:Math.round(x.km*10)/10,done:true,src:'strava',min:x.min,elev:x.elev,name:x.name};
+    else if(x.st) S.log[d]={km:0,done:true,src:'strava',st:true};
+  });
+}
+async function syncStrava(silent){
+  if(syncing) return;
+  syncing=true;
+  if(!silent){stravaMsg={e:false,t:'Bezig met ophalen...'}; renderStrava();}
+  try{
+    var res=await stravaCall('list_activities',{first:100});
+    var acts=parseActs(arrOf(unwrap(res),['activities','items','data','results']));
+    change(function(){mergeActs(acts); applyLogs(); S.strava={at:new Date().toISOString(),n:acts.length};});
+    stravaMsg={e:false,t:acts.length?(acts.length+' activiteiten opgehaald. Afgeronde trainingen zijn automatisch afgevinkt.'):'Verbonden, maar geen loop- of krachtactiviteiten gevonden.'};
+  }catch(e){
+    if(!silent){
+      var m=String(e&&e.message||e);
+      stravaMsg={e:true,t:(m==='nomcp')?'Koppelen is hier niet beschikbaar. Open Tr\u00f8t via claude.ai en zorg dat de Strava-connector verbonden is. Handmatig afvinken blijft werken.':'Ophalen lukte niet ('+m.slice(0,120)+'). Controleer of de Strava-connector verbonden is in claude.ai en probeer opnieuw.'};
+    }
+  }
+  syncing=false;
+  render();
+}
+async function fetchFitness(){
+  var res=await stravaCall('list_activities',{first:100});
+  var acts=parseActs(arrOf(unwrap(res),['activities','items','data','results']));
+  var runs=acts.filter(function(a){return a.type!=='str';});
+  var from28=addDays(TODAY,-28), from30=addDays(TODAY,-30), from90=addDays(TODAY,-90);
+  var km28=0,long30=0,cand=null;
+  runs.forEach(function(a){
+    var dt=parseDate(a.d);
+    if(dt>=from28) km28+=a.km;
+    if(dt>=from30) long30=Math.max(long30,a.min);
+    if(dt>=from90&&a.km>=5&&a.km<=25&&a.min>0){var pr=riegel(a.min*60,a.km,21.0975)*1.03; if(!cand||pr<cand) cand=pr;}
+  });
+  var fit={acts:acts,K:Math.round(km28/4),L:Math.max(20,Math.round(long30)),hm:cand,best:null,src:'schatting op basis van je beste recente run'};
+  try{
+    var Y=TODAY.getFullYear();
+    var br=await stravaCall('get_athlete_best_efforts',{sports:['Run'],best_effort_types:['FastestHalfMarathon','Fastest10k','Fastest5k'],years:[Y-1,Y]});
+    var ef=arrOf(unwrap(br),['efforts','results','data']), rec={hm:null,k10:null,k5:null}, bestHM=null, anyBest=null;
+    ef.forEach(function(e){
+      var v=e&&e.value; if(!(v>0)) return;
+      var ty=String(e.best_effort_type||''), age=e.date?daysBetween(parseDate(String(e.date).slice(0,10)),TODAY):999;
+      var hmv=ty==='FastestHalfMarathon'?v:(ty==='Fastest10k'?riegel(v,10,21.0975):(ty==='Fastest5k'?riegel(v,5,21.0975):null));
+      if(hmv==null) return;
+      if(ty==='FastestHalfMarathon'&&(!bestHM||v<bestHM)) bestHM=v;
+      if(age<=365){var key=ty==='FastestHalfMarathon'?'hm':(ty==='Fastest10k'?'k10':'k5'); if(!rec[key]||hmv<rec[key]) rec[key]=hmv;}
+      if(!anyBest||hmv<anyBest) anyBest=hmv;
+    });
+    var now=rec.hm||rec.k10||rec.k5;
+    if(now){fit.hm=now; fit.src='op basis van je beste inspanningen van het laatste jaar';}
+    else if(anyBest){fit.hm=anyBest*1.05; fit.src='op basis van een oudere inspanning (met een aftrek)';}
+    if(bestHM&&fit.hm&&bestHM<fit.hm*0.99) fit.best=bestHM;
+  }catch(e){}
+  if(!fit.hm) throw new Error('geen loopdata gevonden');
+  return fit;
+}
+
+/* ---------- UI helpers ---------- */
+function segmented(opts,cur,set){
+  var el=h('div',{class:'seg'});
+  opts.forEach(function(o){el.appendChild(h('button',{type:'button','aria-pressed':String(cur===o.v),onclick:function(){set(o.v);}},o.l));});
+  return el;
+}
+function stepper(label,val,min,max,set,disabled){
+  return h('div',{class:'stp'},h('span',null,label),
+    h('button',{type:'button',class:'sb','aria-label':label+' minder',disabled:disabled||val<=min,onclick:function(){set(val-1);}},'\u2212'),
+    h('b',null,String(val)),
+    h('button',{type:'button',class:'sb','aria-label':label+' meer',disabled:disabled||val>=max,onclick:function(){set(val+1);}},'+'));
+}
+function bub(t){return h('span',{class:'bub t-'+t},icon(t));}
+function exList(kl){
+  var box=h('div');
+  EX.forEach(function(e){
+    box.appendChild(h('div',{class:'ex'},h('b',null,e.n),' \u00b7 '+e.r+' \u00b7 '+kl,h('p',null,e.how),h('a',{class:'lnk',href:ytLink(e.q),target:'_blank',rel:'noopener noreferrer'},'Bekijk video op YouTube')));
+  });
+  box.appendChild(h('p',{class:'note'},'De video\u2019s openen als zoekresultaten op YouTube, zodat je zelf een uitleg kiest die je helpt. Doe de oefeningen traag en pijnvrij.'));
+  return box;
+}
+function isDone(d){var lg=S.log[iso(d.date)]; return !!(lg&&lg.done);}
+function dayLabel(d){return DAG[(d.date.getDay()+6)%7]+' '+dlabel(d.date);}
+function stravaLine(lg){
+  if(!lg||lg.src!=='strava') return null;
+  if(lg.st&&!lg.km) return 'Strava: krachttraining afgerond';
+  return 'Strava: '+fmtNum(lg.km)+' km'+(lg.min?' \u00b7 '+lg.min+' min':'')+(lg.elev?' \u00b7 +'+lg.elev+' m':'');
+}
+function dayCard(d){
+  var k=iso(d.date), lg=S.log[k], done=!!(lg&&lg.done), isRest=d.t==='rust', open=!!openDays[k];
+  var cls='dcard'+(done?' done':'')+(k===iso(TODAY)?' today':'')+(isRest?' rest':'');
+  var box=h('div',{class:cls});
+  var head=h('button',{class:'dh',type:'button','aria-expanded':open?'true':'false',onclick:function(){if(isRest) return; openDays[k]=!openDays[k]; render();}},
+    bub(d.t),
+    h('div',{class:'dm'},h('small',null,dayLabel(d)),h('span',null,d.title)),
+    d.km?h('span',{class:'dk'},fmtKm(d.km)):null);
+  if(isRest){box.appendChild(head);return box;}
+  var row=h('div',{class:'row',style:'flex-wrap:nowrap'});
+  head.style.flex='1';
+  row.appendChild(head);
+  row.appendChild(h('button',{class:'ck',type:'button','aria-label':'Gedaan: '+d.title,onclick:function(){
+    change(function(){
+      var l=S.log[k]||{km:0,done:false,src:'manual'};
+      l.done=!l.done;
+      if(l.done&&!l.km&&d.t!=='kracht') l.km=d.km;
+      if(!l.done&&l.src==='manual') l.km=0;
+      if(!l.done&&!l.km) delete S.log[k]; else S.log[k]=l;
+    });
+  }},done?svg(ICON.check):null));
+  box.appendChild(row);
+  if(open){
+    var det=h('div',{class:'det'});
+    var sl=stravaLine(lg); if(sl) det.appendChild(h('div',{class:'strv'},sl));
+    det.appendChild(h('p',null,typeText(d.t)));
+    if(d.ex) det.appendChild(h('p',null,d.ex));
+    var hn=hillNote(d); if(hn) det.appendChild(h('p',{class:'note'},hn));
+    if(d.t==='kracht') det.appendChild(exList(d.kl||'2 reeksen'));
+    if(d.t!=='kracht'&&d.t!=='race'){
+      det.appendChild(h('label',null,'Gelopen: ',h('input',{type:'number',step:'0.1',min:'0',inputmode:'decimal',value:lg&&lg.km?String(lg.km):'',placeholder:'0',style:'width:90px','aria-label':'Gelopen kilometers',onchange:function(ev){
+        var v=parseFloat(String(ev.target.value).replace(',','.'));
+        change(function(){
+          if(!(v>0)){delete S.log[k];return;}
+          S.log[k]={km:Math.round(v*10)/10,done:true,src:'manual'};
+        });
+      }}),' km'));
+    }
+    box.appendChild(det);
+  }
+  return box;
+}
+function hillNote(d){
+  if(!(GOAL.gain>0)||!(GOAL.dist>0)) return null;
+  var r=GOAL.gain/GOAL.dist, lvl=r>=40?'zeer heuvelachtig':(r>=25?'heuvelachtig':(r>=12?'glooiend':'vrij vlak'));
+  var head='Parcours: '+thousands(GOAL.gain)+' D+ over '+fmtNum(GOAL.dist)+' km ('+Math.round(r)+' m per km, '+lvl+'). ';
+  if(d.t==='lang'&&d.km){var x=Math.round(r*d.km*0.7/50)*50; return head+(x>=50?'Zoek in deze lange loop ongeveer '+x+' D+ (trap, brug, heuvel of loopband met helling).':'Deze lange loop mag vlak.');}
+  if(d.t==='helling'){return head+(r>=25?'Je parcours vraagt veel klimmen en dalen: loop ook bergaf gecontroleerd, dat belast je benen het meest.':'Korte, stevige hellingen volstaan.');}
+  return null;
+}
+function weekControls(c){
+  var wk=PL()[c], n=wk.n, el=h('div',{class:'ctl'});
+  if(wk.fixed){el.appendChild(h('span',{class:'note',style:'margin:0'},'Racewek: vast schema.'));return el;}
+  var overridden=S.freq[c]!=null||S.str[c]!=null;
+  el.appendChild(stepper('Loopsessies',wk.runs,2,5,function(v){change(function(){if(v===defRuns(n)&&S.freqAll==null) delete S.freq[c]; else S.freq[c]=v;});}));
+  var maxS=Math.min(2,CAND[wk.runs].length);
+  el.appendChild(stepper('Kracht',wk.strN,0,maxS,function(v){change(function(){S.str[c]=v;});}));
+  if(overridden) el.appendChild(h('button',{type:'button',class:'lnk',onclick:function(){change(function(){delete S.freq[c];delete S.str[c];});}},'Standaard'));
+  if(wk.capped) el.appendChild(h('span',{class:'note',style:'margin:0;flex-basis:100%'},'De lange loop is begrensd: een sessie die veel langer is dan je langste loop van de laatste weken, of dan bij weinig sessies per week verstandig is, verhoogt het blessurerisico.'));
+  if(wk.runs===5) el.appendChild(h('span',{class:'note',style:'margin:0;flex-basis:100%'},'Bij 5 loopsessies past maximaal 1 krachtsessie. Plan minstens 2 echte rustdagen.'));
+  return el;
+}
+function badge(p){return h('span',{class:'badge b-'+PH[p]},p);}
+function weekBody(c){
+  var w=WK[PL()[c].n-1], box=h('div');
+  box.appendChild(h('p',{class:'note',style:'margin:0 0 8px'},w.f));
+  box.appendChild(weekControls(c));
+  weekDays(c).forEach(function(d){box.appendChild(dayCard(d));});
+  return box;
+}
+function planDay(date){
+  var n=daysBetween(START,date); if(n<0||n>=7*NW) return null;
+  var c=Math.floor(n/7)+1, k=iso(date), ds=weekDays(c);
+  for(var i=0;i<ds.length;i++) if(iso(ds[i].date)===k) return ds[i];
+  return null;
+}
+function dayMark(date){
+  var k=iso(date), lg=S.log[k], pd=planDay(date), done=!!(lg&&lg.done), t=null;
+  if(done) t=(pd&&pd.t!=='rust'&&pd.t!=='race')?pd.t:((lg.st&&!lg.km)?'kracht':'rustig');
+  else if(pd&&pd.t!=='rust') t=pd.t;
+  if(pd&&pd.t==='race') t='race';
+  if(!t) return null;
+  return {done:done,ic:t==='helling'?'hill':(t==='kracht'?'weight':(t==='race'?'race':'shoe')),hl:t==='helling'};
+}
+function dayStrip(c){
+  var s=h('div',{class:'strip'});
+  weekDays(c).forEach(function(d){
+    var m=dayMark(d.date), isT=iso(d.date)===iso(TODAY), cls='sd';
+    if(m&&m.done) cls+=' fin'+(m.hl?' hl':''); else if(m) cls+=' pl';
+    if(isT) cls+=' today';
+    s.appendChild(h('div',{class:cls},h('i',null,m?icon(m.ic):null),h('b',null,DAG[(d.date.getDay()+6)%7])));
+  });
+  return s;
+}
+function curWeek(){return Math.min(Math.max(calWeek(),1),NW);}
+
+/* ---------- navigation ---------- */
+var TABS=[['vandaag','Vandaag'],['week','Week'],['schema','Schema'],['prognose','Prognose'],['meer','Meer']];
+var TAB='vandaag';
+try{var hh=(location.hash||'').slice(1); if(TABS.some(function(t){return t[0]===hh;})) TAB=hh;}catch(e){}
+function renderNav(){
+  var nav=$('nav'); clear(nav);
+  TABS.forEach(function(t){
+    nav.appendChild(h('button',{type:'button','aria-label':t[1],title:t[1],'aria-current':t[0]===TAB?'page':null,onclick:function(){TAB=t[0];try{history.replaceState(null,'','#'+TAB);}catch(e){} showTab(); try{window.scrollTo(0,0);}catch(e){}}},icon(t[0])));
+  });
+}
+function showTab(){
+  var needSetup=loaded&&!S.setup;
+  TABS.forEach(function(t){var el=$('sc-'+t[0]); if(el) el.hidden=needSetup||t[0]!==TAB;});
+  $('setup').hidden=!needSetup;
+  if(!needSetup) clear($('setup'));
+  $('top').hidden=needSetup;
+  renderNav();
+  $('nav').hidden=needSetup;
+  if(needSetup&&!$('setup').firstChild) renderSetup();
+}
+
+/* ---------- onboarding ---------- */
+function renderSetup(){
+  var el=$('setup'); clear(el);
+  var had=!!S.goal;
+  var f={fit:null,dist:had?S.goal.dist:null,trail:had?S.goal.kind==='trail':false,n:S.freqAll};
+  if(had) f.fit={hm:parseT(S.hmNow),best:parseT(S.hmBest),L:S.baseLong,K:S.baseKm,src:'bewaard in Tr\u00f8t'};
+  el.appendChild(h('div',{class:'welcome'},
+    h('span',{class:'logo','aria-hidden':'true'},'T'),
+    h('h1',null,'Kies je doel. ',h('em',null,'Wij bouwen het schema.')),
+    h('p',null,'Tr\u00f8t maakt een schema per week en per dag, past het aan als je leven druk wordt en houdt je belasting in de gaten.')));
+  /* step 1 */
+  var c1=h('div',{class:'card'});
+  c1.appendChild(h('div',{class:'step'},'Stap 1'));
+  c1.appendChild(h('h3',null,'Je huidige niveau'));
+  c1.appendChild(h('p',{class:'note',style:'margin:0 0 10px'},'Koppel Strava en we lezen je weekvolume, je langste loop en je beste tijden. Garmin, Polar, Coros en Apple Watch komen er automatisch bij als ze naar Strava synchroniseren.'));
+  var sum=h('div',{class:'msg'}), sbtn=h('button',{class:'btn yel',type:'button'},'Verbind met Strava');
+  var fold=h('details',{class:'fold'});
+  fold.appendChild(h('summary',null,'Geen Strava? Vul zelf in'));
+  var dsel=h('select',{'aria-label':'Afstand van je recente wedstrijd'});
+  [['5 km',5],['10 km',10],['Halve marathon',21.0975],['Marathon',42.195]].forEach(function(o){var op=h('option',{value:String(o[1])},o[0]); if(o[1]===21.0975) op.selected=true; dsel.appendChild(op);});
+  var tIn=h('input',{type:'text',placeholder:'bijv. 1:55:00'});
+  var bIn=h('input',{type:'text',placeholder:'optioneel, bijv. 1:45:00'});
+  var lIn=h('input',{type:'number',min:'10',step:'5',inputmode:'numeric',placeholder:'bijv. 75'});
+  var kIn=h('input',{type:'number',min:'0',step:'1',inputmode:'numeric',placeholder:'bijv. 25'});
+  fold.appendChild(h('div',{style:'margin-top:10px'},
+    h('label',{class:'fld'},'Een recente wedstrijd of harde test: afstand en tijd',dsel,tIn),
+    h('label',{class:'fld'},'Je beste halve marathon ooit (optioneel)',bIn),
+    h('label',{class:'fld'},'Langste loop van de laatste 30 dagen (minuten)',lIn),
+    h('label',{class:'fld'},'Je huidige weekvolume (km per week)',kIn)));
+  function showFit(){
+    var x=f.fit; if(!x){sum.textContent='';return;}
+    sum.className='msg'; sum.textContent='Gevonden ('+x.src+'): weekvolume ongeveer '+x.K+' km, langste loop '+x.L+' minuten, halve marathon in vorm '+fmtHM(x.hm)+(x.best?', beste '+fmtHM(x.best):'')+'. Klopt dit niet? Pas het hieronder aan.';
+    tIn.value=hms(x.hm); dsel.value='21.0975'; bIn.value=x.best?hms(x.best):''; lIn.value=String(x.L); kIn.value=String(x.K);
+  }
+  sbtn.addEventListener('click',async function(){
+    sbtn.disabled=true; sum.className='msg'; sum.textContent='Bezig met ophalen...';
+    try{
+      var fit=await fetchFitness();
+      f.fit=fit; f.acts=fit.acts; showFit(); fold.open=false;
+    }catch(e){
+      var m=String(e&&e.message||e);
+      sum.className='msg err';
+      sum.textContent=(m==='nomcp'?'Koppelen is hier niet beschikbaar. Open Tr\u00f8t via claude.ai met de Strava-connector verbonden, of vul hieronder zelf in.':'Het lukte niet ('+m.slice(0,100)+'). Vul hieronder zelf in.');
+      fold.open=true;
+    }
+    sbtn.disabled=false;
+  });
+  c1.appendChild(sbtn); c1.appendChild(sum); c1.appendChild(fold);
+  if(had){showFit(); fold.open=false;} else fold.open=false;
+  el.appendChild(c1);
+  /* step 2 */
+  var c2=h('div',{class:'card'});
+  c2.appendChild(h('div',{class:'step'},'Stap 2'));
+  c2.appendChild(h('h3',null,'Je doel'));
+  var dseg=h('div',{class:'seg'}), customIn=h('input',{type:'number',min:'1',step:'0.1',inputmode:'decimal',placeholder:'andere afstand in km',style:'margin-bottom:10px'});
+  var gainIn=h('input',{type:'number',min:'0',step:'50',inputmode:'numeric',placeholder:'hoogtemeters D+ van de race'});
+  var gainFld=h('label',{class:'fld'},'Hoogtemeters (D+)',gainIn);
+  var dateIn=h('input',{type:'date',value:had?S.goal.date:iso(addDays(TODAY,112)),min:iso(addDays(TODAY,1))});
+  var timeIn=h('input',{type:'text',placeholder:'optioneel, bijv. 4:30:00'});
+  var nameIn=h('input',{type:'text',placeholder:'optioneel, bijv. Marathon van Antwerpen',maxlength:'60'});
+  if(had){gainIn.value=S.goal.gain||'';timeIn.value=S.goal.time?hms(S.goal.time):'';nameIn.value=S.goal.name||'';}
+  var DO=[[5,'5 km'],[10,'10 km'],[21.0975,'Halve marathon'],[42.195,'Marathon'],[50,'50 km'],[100,'100 km']];
+  function paintDist(){
+    [].forEach.call(dseg.children,function(b,i){b.setAttribute('aria-pressed',String(f.dist===DO[i][0]));});
+    if(!DO.some(function(o){return o[0]===f.dist;})&&f.dist) customIn.value=String(f.dist);
+  }
+  DO.forEach(function(o){dseg.appendChild(h('button',{type:'button','aria-pressed':'false',onclick:function(){f.dist=o[0];customIn.value='';paintDist();}},o[1]));});
+  customIn.addEventListener('input',function(){var v=parseFloat(customIn.value.replace(',','.')); f.dist=v>0?v:null; paintDist();});
+  var tseg=h('div',{class:'seg'});
+  function paintTrail(){
+    [].forEach.call(tseg.children,function(b,i){b.setAttribute('aria-pressed',String((i===1)===f.trail));});
+    gainFld.hidden=!f.trail;
+  }
+  [['Weg',false],['Trail',true]].forEach(function(o){tseg.appendChild(h('button',{type:'button','aria-pressed':'false',onclick:function(){f.trail=o[1];paintTrail();}},o[0]));});
+  var pre=h('button',{type:'button',class:'btn alt',style:'margin-bottom:12px',onclick:function(){
+    f.dist=47;f.trail=true;customIn.value='';gainIn.value='1600';dateIn.value=TDC.date;nameIn.value=TDC.name;paintDist();paintTrail();
+  }},'Trail des Celtes invullen (47 km, 16 mei 2027)');
+  c2.appendChild(h('div',{class:'note',style:'margin:0'},'Afstand (verplicht)'));
+  c2.appendChild(dseg); c2.appendChild(customIn);
+  c2.appendChild(h('div',{class:'note',style:'margin:0'},'Ondergrond'));
+  c2.appendChild(tseg); c2.appendChild(gainFld);
+  c2.appendChild(h('label',{class:'fld'},'Datum van je wedstrijd',dateIn));
+  c2.appendChild(h('label',{class:'fld'},'Doeltijd (optioneel)',timeIn));
+  c2.appendChild(h('label',{class:'fld'},'Naam (optioneel)',nameIn));
+  c2.appendChild(pre);
+  c2.appendChild(h('div',{class:'note',style:'margin:0'},'Hoeveel loopsessies per week kun je? Dit kun je later per week aanpassen.'));
+  var nseg=h('div',{class:'seg'});
+  [{v:null,l:'Standaard'},{v:2,l:'2'},{v:3,l:'3'},{v:4,l:'4'},{v:5,l:'5'}].forEach(function(o){
+    var b=h('button',{type:'button','aria-pressed':String(f.n===o.v),onclick:function(){f.n=o.v;[].forEach.call(nseg.children,function(x){x.setAttribute('aria-pressed','false');});b.setAttribute('aria-pressed','true');}},o.l);
+    nseg.appendChild(b);
+  });
+  c2.appendChild(nseg);
+  paintDist(); paintTrail();
+  var msg=h('p',{class:'msg err'});
+  c2.appendChild(msg);
+  c2.appendChild(h('button',{class:'btn yel',type:'button',onclick:function(){
+    if(!f.fit){
+      var tt=parseT(tIn.value), L=parseFloat(lIn.value), K=parseFloat(kIn.value), dd=parseFloat(dsel.value), bb=bIn.value.trim();
+      if(!tt||tt<600||!(L>=10)||!(K>=0)){msg.textContent='Verbind Strava of vul je recente tijd, langste loop en weekvolume in (stap 1).';return;}
+      if(bb&&!parseT(bb)){msg.textContent='Je beste tijd moet er zo uitzien: 1:45:00.';return;}
+      f.fit={hm:dd===21.0975?tt:riegel(tt,dd,21.0975),best:bb?parseT(bb):null,L:Math.round(L),K:Math.round(K)};
+    }else{
+      var tt2=parseT(tIn.value), L2=parseFloat(lIn.value), K2=parseFloat(kIn.value), bb2=bIn.value.trim(), d2=parseFloat(dsel.value);
+      if(tt2&&tt2>=600) f.fit.hm=d2===21.0975?tt2:riegel(tt2,d2,21.0975);
+      if(L2>=10) f.fit.L=Math.round(L2);
+      if(K2>=0) f.fit.K=Math.round(K2);
+      f.fit.best=bb2&&parseT(bb2)?parseT(bb2):null;
+    }
+    if(!(f.dist>0)){msg.textContent='Kies je doel: de afstand is verplicht.';return;}
+    var date=dateIn.value, dt=date?parseDate(date):null;
+    if(!dt||isNaN(dt)||dt<=TODAY){msg.textContent='Kies een wedstrijddatum in de toekomst.';return;}
+    var gt=timeIn.value.trim(), gtime=gt?parseT(gt):null;
+    if(gt&&(!gtime||gtime<300)){msg.textContent='Je doeltijd moet er zo uitzien: 4:30:00.';return;}
+    var gain=f.trail?Math.max(0,parseFloat(gainIn.value)||0):0;
+    var goal={name:nameIn.value.trim()||(f.dist===21.0975?'Halve marathon':(f.dist===42.195?'Marathon':fmtNum(f.dist)+' km')),dist:f.dist,gain:gain,date:date,time:gtime,kind:f.trail?'trail':'weg',preset:(f.dist===47&&f.trail&&gain===1600&&date===TDC.date)?'tdc':null};
+    var fit=f.fit, acts=f.acts;
+    change(function(){
+      S.hmNow=hms(fit.hm); S.hmBest=fit.best&&fit.best<fit.hm?hms(fit.best):''; S.baseLong=fit.L; S.baseKm=fit.K;
+      S.goal=goal; S.plan=planFor(goal); S.adj={rep:[],skip:[]}; S.freq={}; S.str={}; S.freqAll=f.n; S.strAll=null; S.trial=null;
+      if(acts&&acts.length){mergeActs(acts); applyLogs(); S.strava={at:new Date().toISOString(),n:acts.length};}
+      S.setup=true;
+    });
+    try{window.scrollTo(0,0);}catch(e){}
+  }},'Maak mijn schema'));
+  c2.appendChild(h('p',{class:'note'},'Je gegevens blijven in je eigen account of in deze browser. Niemand anders ziet ze. Dit is geen medisch advies.'));
+  el.appendChild(c2);
+}
+
+/* ---------- screens ---------- */
+function renderStats(){
+  var el=$('stats'); clear(el);
+  var left=daysBetween(TODAY,RACE);
+  el.appendChild(h('b',null,left>0?String(left):'0'));
+  el.appendChild(document.createTextNode(left===1?'dag':'dagen'));
+  $('goalname').textContent=GOAL.name||'Je loopcoach';
+}
+function renderToday(){
+  var el=$('today'); clear(el);
+  var d=nextSession();
+  if(!d){el.appendChild(h('div',{class:'card'},daysBetween(TODAY,RACE)<0?'De wedstrijd is voorbij. Neem rust en geniet van het resultaat.':'Geen geplande training meer.'));return;}
+  var c=curWeek(), P=weekPlanKm(c), D=weekDoneKm(c);
+  var k=iso(d.date), isToday=k===iso(TODAY), lg=S.log[k], done=!!(lg&&lg.done);
+  var hero=h('div',{class:'hero'});
+  var left=h('div',{style:'flex:1;min-width:0'});
+  left.appendChild(h('div',{class:'hl'},isToday?'Vandaag':'Eerstvolgende: '+dayLabel(d)));
+  left.appendChild(h('div',{class:'ht'},(!d.swapped&&TNAME[d.t])?TNAME[d.t]:d.title));
+  var chips=h('div',{class:'chips'});
+  if(d.km) chips.appendChild(h('span',{class:'chip'},fmtKm(d.km)));
+  if(d.min&&d.t!=='race') chips.appendChild(h('span',{class:'chip'},d.min+' min'));
+  if(d.swapped) chips.appendChild(h('span',{class:'tag',style:'margin:0'},'Aangepast'));
+  left.appendChild(chips);
+  hero.appendChild(h('div',{class:'top2'},left,ring(P>0?D/P:0,84,9,Math.round(P>0?Math.min(1,D/P)*100:0)+'%','week',true)));
+  if(!d.swapped&&TNAME[d.t]&&d.t!=='kracht') hero.appendChild(h('p',{style:'color:#fff;font-weight:600'},d.title));
+  hero.appendChild(h('p',null,typeText(d.t)));
+  if(d.ex) hero.appendChild(h('p',null,d.ex));
+  var hn=hillNote(d); if(hn) hero.appendChild(h('p',null,hn));
+  var sl=stravaLine(lg); if(sl) hero.appendChild(h('p',{style:'color:var(--yel);font-weight:700'},sl));
+  if(d.t!=='race') hero.appendChild(h('button',{class:'btn '+(done?'alt':'yel'),type:'button',onclick:function(){
+    change(function(){var l=S.log[k]||{km:0,done:false,src:'manual'}; l.done=!l.done; if(l.done&&!l.km&&d.t!=='kracht') l.km=d.km; if(!l.done&&l.src==='manual') l.km=0; if(!l.done&&!l.km) delete S.log[k]; else S.log[k]=l;});
+  }},done?'Gedaan, ongedaan maken':'Markeer als gedaan'));
+  el.appendChild(hero);
+  if(d.t==='kracht'){var kc=h('div',{class:'card'}); kc.appendChild(h('h3',null,'Je oefeningen')); kc.appendChild(exList(d.kl||'2 reeksen')); el.appendChild(kc);}
+}
+function renderWeekCard(){
+  var el=$('weekcard'); clear(el);
+  var c=curWeek(), P=weekPlanKm(c), D=weekDoneKm(c), wk=PL()[c], dn=weekDays(c).filter(function(d){return d.t!=='rust'&&isDone(d);}).length, tot=weekDays(c).filter(function(d){return d.t!=='rust';}).length;
+  var card=h('div',{class:'card'});
+  card.appendChild(h('div',{class:'row',style:'justify-content:space-between;flex-wrap:nowrap'},
+    h('div',null,h('h3',{style:'margin:0'},'Week '+c+' van '+NW),h('div',{class:'note',style:'margin:2px 0 0'},fmtNum(D)+' van '+fmtNum(P)+' km \u00b7 '+dn+' van '+tot+' sessies')),
+    badge(WK[wk.n-1].p)));
+  card.appendChild(dayStrip(c));
+  el.appendChild(card);
+}
+function renderGoalCard(){
+  var el=$('goalcard'); clear(el);
+  var f=forecast(), left=daysBetween(TODAY,RACE);
+  var passed=clamp((calWeek()-1)/NW,0,1);
+  var card=h('div',{class:'card dark'});
+  card.appendChild(h('div',{class:'row',style:'flex-wrap:nowrap;gap:14px'},
+    ring(passed,92,10,Math.round(passed*100)+'%','schema',true),
+    h('div',{style:'min-width:0'},
+      h('div',{class:'note',style:'margin:0;text-transform:uppercase;letter-spacing:.06em;font-weight:800;color:var(--yel)'},'Je doel'),
+      h('div',{style:'font-weight:800;font-size:1.15rem;line-height:1.2'},GOAL.name||fmtNum(GOAL.dist)+' km'),
+      h('div',{class:'note',style:'margin:2px 0 0'},fmtNum(GOAL.dist)+' km'+(GOAL.gain?' \u00b7 '+thousands(GOAL.gain)+' D+':'')+' \u00b7 '+DAG[(RACE.getDay()+6)%7]+' '+RACE.getDate()+' '+MAAND[RACE.getMonth()]+' '+RACE.getFullYear()),
+      h('div',{style:'margin-top:6px'},h('span',{class:'chip'},'Verwacht '+fmtHM(f.mid)),' ',GOAL.time?h('span',{class:'chip'},'Doel '+fmtHM(GOAL.time)):null))));
+  el.appendChild(card);
+}
+function renderChecks(){
+  var el=$('checks'); clear(el);
+  var d=nextSession(), k=iso(TODAY);
+  if(d&&iso(d.date)===k&&(QUAL.indexOf(d.t)>=0||d.swapped)){
+    var r=S.ready[k]||{}, card=h('div',{class:'card'});
+    card.appendChild(h('h3',null,'Snelle check voor je vertrekt'));
+    card.appendChild(h('div',{class:'note',style:'margin:0'},'Slaap'));
+    card.appendChild(segmented([{v:0,l:'Goed'},{v:1,l:'Matig'},{v:2,l:'Slecht'}],r.s!=null?r.s:null,function(v){change(function(){var q=S.ready[k]||{}; q.s=v; if(q.l==null) q.l=0; S.ready[k]=q;});}));
+    card.appendChild(h('div',{class:'note',style:'margin:0'},'Benen'));
+    card.appendChild(segmented([{v:0,l:'Fris'},{v:1,l:'Zwaar'},{v:2,l:'Stijf of pijnlijk'}],r.l!=null?r.l:null,function(v){change(function(){var q=S.ready[k]||{}; q.l=v; if(q.s==null) q.s=0; S.ready[k]=q;});}));
+    card.appendChild(h('p',{class:'note'},d.swapped?'Je zware sessie is omgezet in een rustige loop. Zo blijf je consequent trainen zonder jezelf te forceren.':'Bij slecht slapen en zware benen, of bij stijve of pijnlijke benen, zet ik de zware sessie om in een rustige loop van maximaal 40 minuten.'));
+    el.appendChild(card);
+  }
+  var pc=h('div',{class:'card'});
+  var todayP=S.pain.filter(function(p){return p.d===k;})[0];
+  pc.appendChild(h('h3',null,'Spanning of stijfheid na het lopen?'));
+  var opts=[{v:null,l:'Niets'}]; Object.keys(PAIN).forEach(function(w){opts.push({v:w,l:PAIN[w][0]});});
+  pc.appendChild(segmented(opts,todayP?todayP.w:null,function(v){change(function(){S.pain=S.pain.filter(function(p){return p.d!==k;}); if(v) S.pain.push({d:k,w:v});});}));
+  var hot=painHot();
+  if(hot.length){
+    hot.forEach(function(w){pc.appendChild(h('p',{style:'margin:6px 0 0;font-size:.9rem'},h('b',null,PAIN[w][0]+': twee keer spanning in 14 dagen. '),'Deze week schuiven helling en tempo naar rustig. Doe 3 keer per week dit na het lopen: '+PAIN[w][1]+'. ',h('a',{class:'lnk',href:ytLink(PAIN[w][2]),target:'_blank',rel:'noopener noreferrer'},'Video')));});
+    pc.appendChild(h('p',{class:'note'},'Dit is geen diagnose. Wordt de pijn erger, verandert je loopstijl of komt ze \u2019s nachts terug, stop dan en laat het bekijken door een kinesist of arts.'));
+  }else pc.appendChild(h('p',{class:'note'},'Twee keer spanning op dezelfde plek binnen 14 dagen? Dan verlaag ik de impact van je volgende trainingen en krijg je een paar gerichte oefeningen.'));
+  el.appendChild(pc);
+  // recent strava
+  var rc=h('div',{class:'card'});
+  rc.appendChild(h('div',{class:'row',style:'justify-content:space-between'},h('h3',{style:'margin:0'},'Laatste activiteiten'),h('button',{class:'btn alt',type:'button',style:'padding:6px 14px',disabled:syncing,onclick:function(){syncStrava(false);}},syncing?'Bezig...':'Synchroniseer')));
+  if(S.acts.length) rc.appendChild(actList(S.acts.slice(0,3))); else rc.appendChild(h('p',{class:'note'},'Nog niets gesynchroniseerd. Koppel Strava onder Meer, dan vink ik afgeronde trainingen automatisch af.'));
+  if(stravaMsg) rc.appendChild(h('div',{class:'msg'+(stravaMsg.e?' err':'')},stravaMsg.t));
+  el.appendChild(rc);
+}
+function actList(list){
+  var ul=h('ul',{class:'alist'});
+  list.forEach(function(a){
+    var dt=parseDate(a.d), pace=a.km>0&&a.min>0?fmtPace(a.min*60/a.km)+'/km':'';
+    ul.appendChild(h('li',null,
+      h('span',{class:'ad'},dt.getDate()+' '+MAAND[dt.getMonth()]),
+      h('span',{class:'an'},a.name||(a.type==='str'?'Krachttraining':'Loop')),
+      h('span',{class:'ak'},a.type==='str'?(a.min+' min'):fmtNum(a.km)+' km',h('small',null,a.type==='str'?'kracht':(a.min+' min \u00b7 '+pace+(a.elev?' \u00b7 +'+a.elev+' m':''))))));
+  });
+  return ul;
+}
+var LBL={ok:'Op schema',info:'Info',warn:'Let op',bad:'Waarschuwing'};
+function renderAdvice(){
+  var el=$('advice'); clear(el);
+  advice().forEach(function(a){
+    var b=h('div',{class:'adv '+a.k},h('small',null,LBL[a.k]),h('b',null,a.t),h('p',null,a.m));
+    if(a.a) b.appendChild(h('div',{class:'act'},h('button',{class:'btn alt',type:'button',onclick:a.a.f},a.a.l)));
+    el.appendChild(b);
+  });
+}
+var calView='week', selWeek=null, monthOff=0;
+function renderThisWeek(){
+  var el=$('thisweek'), hd=$('thisweek-h'); clear(el);
+  var c=calWeek(), cur=curWeek(), shown=selWeek||cur;
+  hd.textContent='Kalender';
+  var tg=segmented([{v:'week',l:'Week'},{v:'maand',l:'Maand'}],calView,function(v){calView=v;render();});
+  var nav=h('div',{class:'nv'});
+  if(calView==='week'){
+    var d0=addDays(START,7*(shown-1));
+    nav.appendChild(h('button',{type:'button','aria-label':'Vorige week',disabled:shown<=1,onclick:function(){selWeek=shown-1;render();}},'\u2039'));
+    nav.appendChild(h('span',null,'Week '+shown+' \u00b7 '+dlabel(d0)));
+    nav.appendChild(h('button',{type:'button','aria-label':'Volgende week',disabled:shown>=NW,onclick:function(){selWeek=shown+1;render();}},'\u203a'));
+  }else{
+    var base=new Date(TODAY.getFullYear(),TODAY.getMonth()+monthOff,1);
+    nav.appendChild(h('button',{type:'button','aria-label':'Vorige maand',onclick:function(){monthOff--;render();}},'\u2039'));
+    nav.appendChild(h('span',null,MAAND[base.getMonth()]+' '+base.getFullYear()));
+    nav.appendChild(h('button',{type:'button','aria-label':'Volgende maand',onclick:function(){monthOff++;render();}},'\u203a'));
+  }
+  el.appendChild(h('div',{class:'cv'},nav,tg));
+  if(calView==='week'){
+    el.appendChild(h('div',{class:'card'},dayStrip(shown)));
+    el.appendChild(h('div',{style:'height:10px'}));
+    el.appendChild(weekBody(shown));
+  }else{
+    var b=new Date(TODAY.getFullYear(),TODAY.getMonth()+monthOff,1), off=(b.getDay()+6)%7, n=new Date(b.getFullYear(),b.getMonth()+1,0).getDate();
+    var g=h('div',{class:'mg'});
+    DAG.forEach(function(x){g.appendChild(h('div',{class:'hd'},x));});
+    for(var i=0;i<off;i++) g.appendChild(h('div',{class:'md out'}));
+    for(var dd=1;dd<=n;dd++){(function(day){
+      var dt=new Date(b.getFullYear(),b.getMonth(),day,12), m=dayMark(dt), k=iso(dt);
+      var cell=h('button',{type:'button',class:'md'+(k===iso(TODAY)?' today':''),onclick:function(){
+        var q=daysBetween(START,dt); if(q<0||q>=7*NW) return;
+        selWeek=Math.floor(q/7)+1; calView='week'; render();
+      }},h('span',null,String(day)),m?h('i',{class:m.done?(m.hl?'hl':''):'pl'},icon(m.ic)):null);
+      g.appendChild(cell);
+    })(dd);}
+    el.appendChild(h('div',{class:'card'},g));
+    el.appendChild(h('p',{class:'note'},'Gevuld = afgewerkt (schoen: loop, berg: heuveltraining, gewicht: kracht). Gestippeld = gepland. Tik op een dag om die week te openen.'));
+  }
+  el.appendChild(h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn alt',type:'button',disabled:syncing,onclick:function(){syncStrava(false);}},syncing?'Bezig...':'Synchroniseer met Strava'),h('span',{class:'note',style:'margin:0'},'Afgeronde trainingen worden automatisch afgevinkt.')));
+  el.appendChild(h('p',{class:'note'},'Tik op een sessie voor uitleg, oefeningen en je gelopen kilometers.'));
+}
+var lastBudget=null;
+function renderQuick(){
+  var el=$('quick'); clear(el);
+  var cw=curWeek(), wk=PL()[cw], card=h('div',{class:'card'});
+  if(wk.fixed){card.appendChild(h('p',{style:'margin:0'},'Dit is de racewek. Het schema is vast en bewust licht.'));el.appendChild(card);return;}
+  card.appendChild(h('p',{style:'margin:0 0 6px'},'Kies hoeveel minuten je deze week in totaal kunt lopen. Ik behoud de lange loop en de belangrijkste kwaliteitssessie en laat de rustige loopjes vallen.'));
+  card.appendChild(h('div',{class:'note',style:'margin:0 0 4px'},'Nu gepland: '+fmtDur(wk.runMin)+' loopen in '+wk.runs+' sessies.'));
+  var q=h('div',{class:'q'});
+  [60,90,120,180,240,300].forEach(function(m){
+    q.appendChild(h('button',{type:'button',onclick:function(){var r=fitWeek(cw,m); lastBudget=m; change(function(){S.freq[cw]=r; S.str[cw]=m>=150?1:0;});}},h('b',null,fmtDur(m)),'beschikbaar'));
+  });
+  card.appendChild(q);
+  if(lastBudget&&wk.runMin>lastBudget&&(S.freq[cw]!=null)) card.appendChild(h('p',{class:'note',style:'color:var(--ink)'},'Zo kort lukt het niet met 2 sessies ('+fmtDur(wk.runMin)+'). Loop dan alleen de lange loop, of sla de week over: dat kost je eindtijd weinig zolang het een uitzondering blijft.'));
+  card.appendChild(h('p',{class:'note'},'Een drukke week is geen falen. E\u00e9n lichte week verandert je eindtijd nauwelijks. Een reeks lichte weken in de zwaarste periode wel, en dat zie je terug onder Prognose.'));
+  if(S.freq[cw]!=null||S.str[cw]!=null) card.appendChild(h('button',{class:'btn alt',type:'button',onclick:function(){change(function(){delete S.freq[cw];delete S.str[cw];});}},'Terug naar standaard'));
+  el.appendChild(card);
+}
+function renderOverview(){
+  var ch=$('chart'), ax=$('axis'), lg=$('leg'); clear(ch);clear(ax);clear(lg);
+  var max=1, cur=calWeek(), vals=[];
+  for(var c=1;c<=NW;c++){var v=weekPlanKm(c)+(c===NW?GOAL.dist:0); vals.push(v); if(v>max) max=v;}
+  for(var i=1;i<=NW;i++){
+    var pl=Math.max(6,Math.round(vals[i-1]/max*100)), dn=Math.min(1,weekDoneKm(i)/Math.max(1,vals[i-1]));
+    var bar=h('div',{class:'cb'+(i===cur?' cur':''),title:'Week '+i+': '+fmtKm(vals[i-1])},h('span',{class:'pl',style:'height:'+pl+'%'},dn>0?h('span',{class:'dn',style:'height:'+Math.round(dn*100)+'%'}):null));
+    ch.appendChild(bar); ax.appendChild(h('span',null,String(i)));
+  }
+  [['var(--sky)','Gepland'],['var(--blue)','Gelopen'],['var(--navy)','Nu']].forEach(function(p){lg.appendChild(h('span',null,h('i',{style:'background:'+p[0]}),p[1]));});
+  var el=$('weeks'); clear(el);
+  for(var c2=1;c2<=NW;c2++){(function(c){
+    var w=WK[PL()[c].n-1], d0=addDays(START,7*(c-1)), d6=addDays(d0,6), wk=PL()[c];
+    var det=h('details',{class:'w'+(c===cur?' curw':'')});
+    if(openWeeks[c]) det.open=true;
+    det.addEventListener('toggle',function(){openWeeks[c]=det.open; if(det.open&&!det.querySelector('.in')) det.appendChild(h('div',{class:'in'},weekBody(c)));});
+    det.appendChild(h('summary',null,badge(w.p),h('span',{class:'t'},'Week '+c),h('span',{class:'m'},dlabel(d0)+' tot '+dlabel(d6)+' \u00b7 '+(wk.fixed?'':wk.runs+' loop \u00b7 ')+fmtKm(weekPlanKm(c)+(c===NW?GOAL.dist:0)))));
+    if(det.open) det.appendChild(h('div',{class:'in'},weekBody(c)));
+    el.appendChild(det);
+  })(c2);}
+}
+function renderForecast(){
+  var el=$('forecast'); clear(el);
+  var f=forecast(), pc=paces(), fe=feasibility(f), rd=f.rd, gv=goalVerdict(f);
+  var dark=h('div',{class:'card dark'});
+  dark.appendChild(h('div',{class:'row',style:'justify-content:space-between'},h('div',null,h('div',{class:'note',style:'margin:0;text-transform:uppercase;letter-spacing:.06em;font-weight:800;color:var(--yel)'},'Verwachte eindtijd'),h('div',{style:'font-size:2.2rem;font-weight:900;line-height:1.1'},fmtHM(f.mid)),h('div',{class:'note',style:'margin:0'},fmtPace(f.mid/GOAL.dist)+' per km gemiddeld'))));
+  var span=Math.max(1,f.cons-f.opt), pos=clamp((f.mid-f.opt)/span*100,10,90);
+  dark.appendChild(h('div',{class:'rngw'},h('div',{class:'rngb'}),
+    h('div',{class:'rngm',style:'left:0%'},h('i'),h('span',null,fmtHM(f.opt))),
+    h('div',{class:'rngm mid',style:'left:'+pos+'%'},h('i'),h('span',null,fmtHM(f.mid))),
+    h('div',{class:'rngm',style:'left:100%'},h('i'),h('span',null,fmtHM(f.cons)))));
+  dark.appendChild(h('div',{class:'note',style:'display:flex;justify-content:space-between;margin-top:20px'},h('span',null,'Optimistisch'),h('span',null,'Verwacht'),h('span',null,'Voorzichtig')));
+  if(gv) dark.appendChild(h('p',{style:'margin:12px 0 0;font-size:.9rem'},gv.t));
+  dark.appendChild(h('p',{class:'note',style:'margin-top:10px'},fe.t));
+  el.appendChild(dark);
+  var card=h('div',{class:'card'});
+  var t3=h('table',{class:'sc'});
+  t3.appendChild(h('tr',null,h('td',null,'Trainingstijd per week, zwaarste weken (jij / basis)'),h('td',null,fmtDur(rd.H)+' / '+fmtDur(rd.Hr))));
+  t3.appendChild(h('tr',null,h('td',null,'Langste training (jij / basis)'),h('td',null,fmtDur(rd.L)+' / '+fmtDur(rd.Lr))));
+  t3.appendChild(h('tr',null,h('td',null,'Tijdstoeslag door trainingsvolume'),h('td',null,f.m>1.005?'+'+Math.round((f.m-1)*100)+'%':'geen')));
+  [['Rustig',fmtPace(pc.easy)+' of trager'],['Tempo',fmtPace(pc.tempo-5)+' tot '+fmtPace(pc.tempo+5)],['Lange loop',fmtPace(pc.easy+15)+' tot '+fmtPace(pc.easy+60)]].forEach(function(r){t3.appendChild(h('tr',null,h('td',null,r[0]+' (per km)'),h('td',null,r[1])));});
+  card.appendChild(t3);
+  var meth=h('details',{style:'margin-top:12px'});
+  meth.appendChild(h('summary',{style:'cursor:pointer;font-weight:700'},'Hoe rekent de prognose?'));
+  var mb=h('div',{class:'meth',style:'margin-top:8px'});
+  mb.appendChild(h('p',null,'1. Basis: je halve marathon wordt omgerekend naar de afstand van je doel met de formule van Riegel (exponent 1,06). Hoogtemeters tellen mee als extra vlakke kilometers (100 D+ is 1 km) en trail krijgt een toeslag van 7 tot 8%.'));
+  mb.appendChild(h('p',null,'2. Training: onderzoek bij marathon- en 100 km-lopers vindt dat het gemiddelde wekelijkse trainingsvolume en het trainingstempo de racesnelheid voorspellen, en dat volume bij ultra\u2019s zwaarder weegt dan tempo. Daarom corrigeert de tijd voor je trainingstijd per week in de zwaarste weken (40%), je langste training (40%) en je totale volume (20%), gemeten tegen het basisschema. Bij korte afstanden weegt dat lichter.'));
+  mb.appendChild(h('p',null,'3. De toeslag bij minder volume is mijn eigen vuistregel op basis van die onderzoeken, geen gepubliceerde formule. De onzekerheid is groot. Gelogde trainingen vervangen het plan voor weken die al voorbij zijn.'));
+  mb.appendChild(h('p',null,'4. Weer, voeding, technisch terrein en je dagvorm tellen niet mee, terwijl ze vaak meer uitmaken dan 5 minuten.'));
+  meth.appendChild(mb); card.appendChild(meth);
+  var det=h('details',{style:'margin-top:10px'});
+  det.appendChild(h('summary',{style:'cursor:pointer;font-weight:700'},'Mijn tijden aanpassen'));
+  var g=h('div',{class:'grid2',style:'margin-top:10px'});
+  g.appendChild(h('label',{class:'fld'},'Halve marathon, huidige vorm',h('input',{type:'text',value:S.hmNow,placeholder:'1:55:00',onchange:function(e){var v=e.target.value; if(parseT(v)) change(function(){S.hmNow=v.trim();});else e.target.value=S.hmNow;}})));
+  g.appendChild(h('label',{class:'fld'},'Halve marathon, beste',h('input',{type:'text',value:S.hmBest,placeholder:'optioneel',onchange:function(e){var v=e.target.value.trim(); if(v===''||parseT(v)) change(function(){S.hmBest=v;});else e.target.value=S.hmBest;}})));
+  det.appendChild(g);
+  det.appendChild(h('p',{class:'note'},'Nieuw resultaat, bijvoorbeeld een voorbereidende wedstrijd. Dit vervangt je halve marathon voor de voorzichtige prognose.'));
+  var tr=S.trial||{}, g3=h('div',{class:'grid3'});
+  function trialField(label,key,ph,isTime){
+    return h('label',{class:'fld'},label,h('input',{type:'text',inputmode:isTime?'text':'decimal',value:isTime?(tr.ts||''):(tr[key]!=null?String(tr[key]):''),placeholder:ph,onchange:function(e){
+      var v=e.target.value.trim();
+      change(function(){
+        var cur=S.trial?clone(S.trial):{};
+        if(isTime){var s=parseT(v); if(s){cur.t=s;cur.ts=v;}else{delete cur.t;delete cur.ts;}}
+        else{var n=parseFloat(v.replace(',','.')); if(n>=0) cur[key]=n; else delete cur[key];}
+        S.trial=(cur.t&&cur.d)?cur:(Object.keys(cur).length?cur:null);
+      });
+    }}));
+  }
+  g3.appendChild(trialField('Afstand (km)','d','22',false));
+  g3.appendChild(trialField('D+ (m)','dp','400',false));
+  g3.appendChild(trialField('Tijd','t','2:30:00',true));
+  det.appendChild(g3);
+  if(S.trial) det.appendChild(h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn alt',type:'button',onclick:function(){change(function(){S.trial=null;});}},'Resultaat wissen')));
+  card.appendChild(det);
+  el.appendChild(card);
+}
+function renderAvail(){
+  var el=$('avail'); clear(el);
+  var card=h('div',{class:'card'});
+  card.appendChild(h('p',{style:'margin:0 0 8px'},'Hoeveel sessies kun je per week? Kies hier voor alle weken, of pas een week aan onder Week of Schema. De prognose rekent mee.'));
+  card.appendChild(h('div',{class:'note',style:'margin:0 0 2px'},'Loopsessies per week'));
+  card.appendChild(segmented([{v:null,l:'Standaard (3 tot 4)'},{v:2,l:'2'},{v:3,l:'3'},{v:4,l:'4'},{v:5,l:'5'}],S.freqAll,function(v){change(function(){S.freqAll=v;S.freq={};});}));
+  card.appendChild(h('div',{class:'note',style:'margin:0 0 2px'},'Krachtsessies per week'));
+  card.appendChild(segmented([{v:null,l:'Standaard (1 tot 2)'},{v:0,l:'0'},{v:1,l:'1'},{v:2,l:'2'}],S.strAll,function(v){change(function(){S.strAll=v;S.str={};});}));
+  card.appendChild(h('label',{class:'fld',style:'max-width:260px'},'Langste loop van de laatste 30 dagen (minuten)',h('input',{type:'number',min:'0',step:'5',inputmode:'numeric',value:String(S.baseLong),onchange:function(e){var v=parseFloat(e.target.value); if(v>0) change(function(){S.baseLong=Math.round(v);}); else e.target.value=String(S.baseLong);}})));
+  card.appendChild(h('label',{class:'fld',style:'max-width:260px'},'Je weekvolume nu (km per week)',h('input',{type:'number',min:'0',step:'1',inputmode:'numeric',value:String(S.baseKm),onchange:function(e){var v=parseFloat(e.target.value); if(v>=0) change(function(){S.baseKm=Math.round(v);}); else e.target.value=String(S.baseKm);}})));
+  card.appendChild(h('p',{class:'note'},'Een halve marathon in 1u38 telt als ongeveer 98 minuten. Het weekvolume en de lange loop bepalen hoe snel je schema veilig mag groeien.'));
+  if(S.freqAll!=null&&S.freqAll<=2) card.appendChild(h('p',{class:'note',style:'color:var(--ink)'},'Met 2 loopsessies per week blijft je lange loop beperkt tot 2u30. Je prognose en haalbaarheid zijn daarop aangepast.'));
+  el.appendChild(card);
+}
+function renderLoad(){
+  var el=$('load'); clear(el);
+  var ld=loadData(), card=h('div',{class:'card'});
+  var rp=planRamp();
+  card.appendChild(h('h3',null,'Opbouw van je schema'));
+  var t0=h('table',{class:'sc'});
+  if(!rp.length) t0.appendChild(h('tr',null,h('td',null,'Geen weeksprongen boven 30%'),h('td',null,h('span',{class:'chip ok'},'OK'))));
+  rp.slice(0,5).forEach(function(x){
+    t0.appendChild(h('tr',null,h('td',null,'Week '+x.c+': '+Math.round(x.km)+' km tegenover '+Math.round(x.ref)+' km'),h('td',null,h('div',null,'+'+Math.round(x.g*100)+'%'),h('span',{class:'chip '+(x.g>1?'bad':'warn')},x.g>1?'Zeer grote stap':'Grote stap'))));
+  });
+  card.appendChild(t0);
+  card.appendChild(h('p',{class:'note'},'Vergeleken met je hoogste week van de 3 weken ervoor (week 1 met je huidige weekvolume van '+Math.round(S.baseKm)+' km).'));
+  if(!ld){
+    card.appendChild(h('p',{style:'margin:12px 0 0'},'Zodra je trainingen logt of Strava koppelt, zie je hier ook of je te veel of te snel opbouwt. Meer lopen dan gepland geeft geen extra winst en verhoogt het risico op blessures.'));
+  }else{
+    card.appendChild(h('h3',{style:'margin-top:14px'},'Wat je echt liep'));
+    var t=h('table',{class:'sc'});
+    ld.rows.forEach(function(r){
+      t.appendChild(h('tr',null,h('td',null,r.l),h('td',null,h('div',null,r.v),h('span',{class:'chip '+r.s},r.t))));
+    });
+    card.appendChild(t);
+  }
+  card.appendChild(h('p',{class:'note'},'Richtlijnen, geen diagnose. Onderzoek naar blessurerisico geeft gemengde uitkomsten: de oude 10%-regel voor weekvolume is niet bewezen, maar sprongen boven 30% en sessies die meer dan 10% langer zijn dan je langste loop van de laatste 30 dagen gaan wel samen met meer blessures. De 4-wekenmaat is in de praktijk populair maar wetenschappelijk omstreden. Zware vermoeidheid, pijn of slecht slapen tellen zwaarder dan deze cijfers.'));
+  el.appendChild(card);
+}
+function renderStrava(){
+  var el=$('strava'); clear(el);
+  var card=h('div',{class:'card'});
+  var st=S.strava&&S.strava.at?('Laatst gesynchroniseerd: '+new Date(S.strava.at).toLocaleString('nl-BE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.'):'Nog niet gekoppeld.';
+  card.appendChild(h('p',{style:'margin:0 0 10px'},'Tr\u00f8t haalt je loop- en krachtactiviteiten op uit Strava, vinkt afgeronde trainingen automatisch af en vergelijkt ze met je plan. Dit gebeurt ook automatisch als je de app opent.'));
+  card.appendChild(h('div',{class:'row'},h('button',{class:'btn yel',type:'button',disabled:syncing,onclick:function(){syncStrava(false);}},syncing?'Bezig...':(S.strava&&S.strava.at?'Synchroniseer nu':'Koppel en synchroniseer')),h('span',{class:'note',style:'margin:0'},st)));
+  if(stravaMsg) card.appendChild(h('div',{class:'msg'+(stravaMsg.e?' err':'')},stravaMsg.t));
+  if(S.acts.length){card.appendChild(h('h3',{style:'margin-top:14px'},'Recente activiteiten')); card.appendChild(actList(S.acts.slice(0,10)));}
+  card.appendChild(h('p',{class:'note'},'Garmin, Polar, Coros en Apple Watch: laat je horloge automatisch naar Strava synchroniseren in de app van je horloge. Dan verschijnt alles hier. Een rechtstreekse koppeling met die merken is er nog niet.'));
+  el.appendChild(card);
+}
+function icsEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');}
+function buildIcs(){
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Trot//NL','CALSCALE:GREGORIAN','X-WR-CALNAME:'+icsEsc('Trøt: '+(GOAL.name||'training'))];
+  var stamp=iso(TODAY).replace(/-/g,'')+'T000000Z';
+  for(var c=1;c<=NW;c++){
+    weekDays(c).forEach(function(d,i){
+      if(d.t==='rust') return;
+      var a=iso(d.date).replace(/-/g,''), b=iso(addDays(d.date,1)).replace(/-/g,'');
+      L.push('BEGIN:VEVENT','UID:trot-'+a+'-'+i+'@trot','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+a,'DTEND;VALUE=DATE:'+b,
+        'SUMMARY:'+icsEsc('Trøt: '+d.title+(d.km&&d.t!=='race'?' ('+fmtKm(d.km)+')':'')),
+        'DESCRIPTION:'+icsEsc(typeText(d.t)),'END:VEVENT');
+    });
+  }
+  L.push('END:VCALENDAR');
+  return L.join('\r\n')+'\r\n';
+}
+var icsText=null;
+async function exportIcs(){
+  var txt=buildIcs(); icsText=null;
+  try{
+    var dl=await claude.use('downloads');
+    if(dl){await dl.save({filename:'trot-schema.ics',data:txt}); return;}
+  }catch(e){}
+  icsText=txt; renderTools();
+}
+function renderTools(){
+  var el=$('tools'); clear(el);
+  var gc=h('div',{class:'card'});
+  gc.appendChild(h('h3',null,'Mijn doel en niveau'));
+  gc.appendChild(h('p',{style:'margin:0 0 10px;font-size:.92rem'},(GOAL.name||'Doel')+': '+fmtNum(GOAL.dist)+' km'+(GOAL.gain?', '+GOAL.gain+' D+':'')+', '+RACE.getDate()+' '+MAAND[RACE.getMonth()]+' '+RACE.getFullYear()+(GOAL.time?', doeltijd '+fmtHM(GOAL.time):'')+'.'));
+  gc.appendChild(h('button',{class:'btn alt',type:'button',onclick:function(){clear($('setup')); change(function(){S.setup=false;});}},'Doel of niveau aanpassen'));
+  gc.appendChild(h('p',{class:'note'},'Je gelogde trainingen blijven bewaard. Het schema wordt opnieuw opgebouwd.'));
+  el.appendChild(gc);
+  var ic=h('div',{class:'card'});
+  ic.appendChild(h('h3',null,'Op je telefoon zetten'));
+  ic.appendChild(h('p',{style:'margin:0 0 4px'},h('b',null,'iPhone (Safari): '),'Deel-knop, dan "Zet op beginscherm".'));
+  ic.appendChild(h('p',{style:'margin:0 0 8px'},h('b',null,'Android (Chrome): '),'menu met drie puntjes, dan "Toevoegen aan startscherm".'));
+  ic.appendChild(h('p',{class:'note'},'Je krijgt een pictogram dat de pagina opent. Je moet ingelogd zijn op claude.ai. Delen met andere lopers: gebruik het Share-menu van de pagina in claude.ai. Elke persoon vult zijn eigen doel in en ziet alleen zijn eigen gegevens.'));
+  el.appendChild(ic);
+  var card=h('div',{class:'card'});
+  card.appendChild(h('p',{style:'margin:0 0 10px'},'Zet alle sessies in je agenda (Google, Apple, Outlook). Elke sessie wordt een evenement op de juiste dag.'));
+  card.appendChild(h('div',{class:'row'},
+    h('button',{class:'btn',type:'button',onclick:exportIcs},'Exporteer naar agenda (.ics)'),
+    h('button',{class:'btn alt',type:'button',onclick:function(){change(function(){S.adj={rep:[],skip:[]};S.freqAll=null;S.strAll=null;S.freq={};S.str={};});}},'Zet schema terug')));
+  if(icsText){
+    card.appendChild(h('p',{class:'note'},'Downloaden kan hier niet. Kopieer de tekst hieronder in een bestand met de naam trot.ics en importeer dat in je agenda.'));
+    var ta=h('textarea',{readonly:true,'aria-label':'Agenda-bestand'}); ta.value=icsText;
+    card.appendChild(ta);
+    card.appendChild(h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn alt',type:'button',onclick:function(){try{navigator.clipboard.writeText(icsText);}catch(e){ta.select();}}},'Kopieer')));
+  }
+  el.appendChild(card);
+}
+function renderFoot(){
+  $('foot').textContent=(mode==='db'?'Je voortgang wordt bewaard in je account.':'Je voortgang wordt bewaard in deze browser.')+' Dit is geen medisch advies. Heb je aanhoudende pijn, ga dan naar een arts of kinesist.';
+}
+function render(){
+  initPlan();
+  renderStats();renderToday();renderWeekCard();renderGoalCard();renderChecks();renderAdvice();renderThisWeek();renderQuick();renderLoad();renderAvail();renderForecast();renderStrava();renderOverview();renderTools();renderFoot();showTab();
+}
+
+/* ---------- start ---------- */
+function maybeSync(){
+  if(!loaded||!S.setup||!S.strava||!S.strava.at||syncing) return;
+  if(Date.now()-Date.parse(S.strava.at)>20*60*1000) syncStrava(true);
+}
+render();
+(async function(){
+  try{
+    var raw=localStorage.getItem('trailcoach.v2')||localStorage.getItem('trailcoach.v1'); if(raw) merge(JSON.parse(raw));
+  }catch(e){}
+  render();
+  try{
+    var user=await claude.use('user'), db=await claude.use('db');
+    if(user&&db&&typeof user.id==='function'){
+      var id=await user.id();
+      ref=db.doc('data/users/'+id+'/state');
+      var snap=await ref.get();
+      if(snap.exists){merge(clone(snap.data()));}
+      mode='db';
+    }
+  }catch(e){mode='local';}
+  loaded=true; render();
+  maybeSync();
+  try{document.addEventListener('visibilitychange',function(){if(!document.hidden) maybeSync();});}catch(e){}
+})();
+})();
+</script>
+</body>
+</html>
