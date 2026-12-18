@@ -3,7 +3,8 @@
 Trøt is een Nederlandstalige loopcoach-app (vanilla JS, één index.html, geen build). Ze maakt een schema per week en dag voor een gekozen doel (afstand verplicht, tijd optioneel, weg of trail met D+), rekent een prognose (Riegel, trailtoeslag, volumecorrectie), waarschuwt voor overbelasting en vinkt trainingen af via Strava.
 
 ## Huidige staat
-- index.html draaide als claude.ai-artifact. Het gebruikt daar `window.claude.use('mcp'|'db'|'user'|'downloads')`. Buiten claude.ai bestaan die niet: opslag valt terug op localStorage, Strava-sync en bestandsdownload werken niet.
+- index.html draaide als claude.ai-artifact. Het gebruikt daar `window.claude.use('mcp'|'db'|'user'|'downloads')`. Buiten claude.ai bestaan die niet: opslag valt terug op localStorage en bestandsdownload werkt niet.
+- Strava buiten claude.ai: Cloudflare Worker in `worker/` (zie worker/README.md). `TROT_API` in index.html wijst naar de worker; leeg = Strava uit. De app bewaart alleen een sessie-ID (`trot.strava.sid` in localStorage), tokens staan in KV. Binnen claude.ai blijft de MCP-connector gebruikt.
 - Kleuren: navy #0F2747, blauw #2D9CDB, geel #F2C94C, achtergrond #F3F5FA.
 - Strava-vormen (uit de echte connector): list_activities geeft `{activities:[{id,name,sport_type,start_local,summary:{distance(m),moving_time(s),elevation_gain}}]}`.
 
