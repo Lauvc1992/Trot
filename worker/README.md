@@ -10,7 +10,26 @@ Een kleine Cloudflare Worker die Trøt met Strava verbindt. De Strava-tokens bli
 | `GET /api/best-efforts?years=2025,2026` | beste 5K, 10K en halve marathon uit je runs (zie beperkingen) |
 | `POST /auth/logout` | wist de tokens en trekt de toegang bij Strava in |
 
-## Eenmalig instellen
+## Online zetten via GitHub Actions (aanbevolen)
+
+De workflow `.github/workflows/deploy-worker.yml` zet de worker online bij elke push naar `main` die iets in `worker/` verandert. Je kunt hem ook met de hand starten: tabblad **Actions** → **Worker online zetten** → **Run workflow**. De KV-opslag maakt hij zelf aan.
+
+Eenmalig:
+
+1. **Strava-app** op <https://www.strava.com/settings/api>: vul voorlopig `localhost` in als *Authorization Callback Domain*. Noteer de **Client ID** en de **Client Secret**.
+2. **Cloudflare** (gratis account op <https://dash.cloudflare.com>):
+   - Open één keer **Workers & Pages**, zodat je account een `workers.dev`-adres krijgt.
+   - Maak bij **My Profile → API Tokens → Create Token** een token met het sjabloon **Edit Cloudflare Workers**.
+3. **GitHub**, in de repo bij **Settings → Secrets and variables → Actions → New repository secret**:
+   - `CLOUDFLARE_API_TOKEN`: het token van stap 2
+   - `STRAVA_CLIENT_ID`: de Client ID
+   - `STRAVA_CLIENT_SECRET`: de Client Secret
+4. Start de workflow (zie hierboven). De samenvatting van de run toont het adres van je worker.
+5. Zet dat domein (zonder `https://`) als *Authorization Callback Domain* in je Strava-app, en het volledige adres in `index.html` bij `var TROT_API=''`.
+
+Heeft je token toegang tot meer dan één Cloudflare-account, voeg dan ook `CLOUDFLARE_ACCOUNT_ID` toe als secret.
+
+## Met de hand instellen
 
 Je hebt een gratis Cloudflare-account en Node.js nodig.
 
