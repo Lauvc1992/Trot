@@ -786,8 +786,42 @@ function arrOf(p,keys){
   }
   return [];
 }
+/* Buiten claude.ai loopt Strava via een eigen backend (map worker/, zie worker/README.md).
+   Zet hieronder de URL van je Cloudflare Worker, zonder / op het einde. Leeg = Strava uit. */
+var TROT_API='';
+var SID_KEY='trot.strava.sid', PEND_KEY='trot.strava.pending';
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v);}catch(e){}}
+function hasMcp(){return typeof claude!=='undefined'&&!!claude&&typeof claude.use==='function';}
+function useBackend(){return !!TROT_API&&!hasMcp();}
+var STRAVA_RET=(function(){
+  var m=/(?:^#|&)strava(_error)?=([^&]*)/.exec(location.hash||'');
+  if(!m) return null;
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  var pend=null; try{pend=sessionStorage.getItem(PEND_KEY); sessionStorage.removeItem(PEND_KEY);}catch(e){}
+  if(m[1]) return {err:decodeURIComponent(m[2]),pend:pend};
+  lsSet(SID_KEY,decodeURIComponent(m[2]));
+  return {ok:true,pend:pend};
+})();
+function stravaConnect(pend){
+  try{sessionStorage.setItem(PEND_KEY,pend);}catch(e){}
+  location.href=TROT_API+'/auth/start?return='+encodeURIComponent(location.href.split('#')[0]);
+}
+function stravaErrText(c){
+  return c==='denied'?'Je hebt de koppeling met Strava niet toegestaan.':(c==='scope'?'Strava gaf geen toegang tot je activiteiten. Laat bij het koppelen het vakje voor je activiteiten aangevinkt.':'Koppelen met Strava lukte niet. Probeer het opnieuw.');
+}
 async function stravaCall(tool,input){
-  if(typeof claude==='undefined') throw new Error('nomcp');
+  if(useBackend()){
+    var sid=lsGet(SID_KEY); if(!sid) throw new Error('connect');
+    var path=tool==='list_activities'?'/api/activities?first='+((input&&input.first)||100):(tool==='get_athlete_best_efforts'?'/api/best-efforts?years='+((input&&input.years)||[]).join(','):null);
+    if(!path) throw new Error('onbekend verzoek');
+    var r=await fetch(TROT_API+path,{headers:{Authorization:'Bearer '+sid}});
+    if(r.status===401){lsSet(SID_KEY,null); throw new Error('connect');}
+    if(r.status===429) throw new Error('Strava-limiet bereikt, probeer over een kwartier opnieuw');
+    if(!r.ok) throw new Error('fout '+r.status);
+    return r.json();
+  }
+  if(!hasMcp()) throw new Error('nomcp');
   var mcp=await claude.use('mcp');
   if(!mcp||typeof mcp.callTool!=='function') throw new Error('nomcp');
   try{return await mcp.callTool('Strava',tool,input);}
@@ -795,6 +829,12 @@ async function stravaCall(tool,input){
     try{return await mcp.callTool({server:'Strava',tool:tool,input:input});}
     catch(e2){throw e1;}
   }
+}
+async function stravaDisconnect(){
+  var sid=lsGet(SID_KEY); lsSet(SID_KEY,null);
+  if(sid&&TROT_API){try{await fetch(TROT_API+'/auth/logout',{method:'POST',headers:{Authorization:'Bearer '+sid}});}catch(e){}}
+  stravaMsg={e:false,t:'Strava is ontkoppeld. Je opgehaalde activiteiten blijven bewaard.'};
+  change(function(){S.strava={at:null,n:0};});
 }
 function parseActs(list){
   var out=[];
@@ -841,9 +881,10 @@ async function syncStrava(silent){
     change(function(){mergeActs(acts); applyLogs(); S.strava={at:new Date().toISOString(),n:acts.length};});
     stravaMsg={e:false,t:acts.length?(acts.length+' activiteiten opgehaald. Afgeronde trainingen zijn automatisch afgevinkt.'):'Verbonden, maar geen loop- of krachtactiviteiten gevonden.'};
   }catch(e){
+    var m=String(e&&e.message||e);
+    if(m==='connect'&&!silent){syncing=false; stravaConnect('sync'); return;}
     if(!silent){
-      var m=String(e&&e.message||e);
-      stravaMsg={e:true,t:(m==='nomcp')?'Koppelen is hier niet beschikbaar. Open Tr\u00f8t via claude.ai en zorg dat de Strava-connector verbonden is. Handmatig afvinken blijft werken.':'Ophalen lukte niet ('+m.slice(0,120)+'). Controleer of de Strava-connector verbonden is in claude.ai en probeer opnieuw.'};
+      stravaMsg={e:true,t:(m==='connect')?'Koppel Strava opnieuw.':(m==='nomcp')?(TROT_API?'Koppelen is hier niet beschikbaar.':'Strava koppelen is in deze versie nog niet ingesteld.')+' Handmatig afvinken blijft werken.':'Ophalen lukte niet ('+m.slice(0,120)+'). Probeer het later opnieuw.'};
     }
   }
   syncing=false;
@@ -1070,13 +1111,19 @@ function renderSetup(){
       f.fit=fit; f.acts=fit.acts; showFit(); fold.open=false;
     }catch(e){
       var m=String(e&&e.message||e);
+      if(m==='connect'){stravaConnect('onboard'); return;}
       sum.className='msg err';
-      sum.textContent=(m==='nomcp'?'Koppelen is hier niet beschikbaar. Open Tr\u00f8t via claude.ai met de Strava-connector verbonden, of vul hieronder zelf in.':'Het lukte niet ('+m.slice(0,100)+'). Vul hieronder zelf in.');
+      sum.textContent=(m==='nomcp'?'Strava koppelen is in deze versie nog niet ingesteld. Vul hieronder zelf in.':'Het lukte niet ('+m.slice(0,100)+'). Vul hieronder zelf in.');
       fold.open=true;
     }
     sbtn.disabled=false;
   });
   c1.appendChild(sbtn); c1.appendChild(sum); c1.appendChild(fold);
+  if(STRAVA_RET&&STRAVA_RET.pend==='onboard'){
+    var rr=STRAVA_RET; STRAVA_RET=null;
+    if(rr.ok) setTimeout(function(){sbtn.click();},0);
+    else{sum.className='msg err'; sum.textContent=stravaErrText(rr.err)+' Of vul hieronder zelf in.';}
+  }
   if(had){showFit(); fold.open=false;} else fold.open=false;
   el.appendChild(c1);
   /* step 2 */
@@ -1449,6 +1496,7 @@ function renderStrava(){
   card.appendChild(h('p',{style:'margin:0 0 10px'},'Tr\u00f8t haalt je loop- en krachtactiviteiten op uit Strava, vinkt afgeronde trainingen automatisch af en vergelijkt ze met je plan. Dit gebeurt ook automatisch als je de app opent.'));
   card.appendChild(h('div',{class:'row'},h('button',{class:'btn yel',type:'button',disabled:syncing,onclick:function(){syncStrava(false);}},syncing?'Bezig...':(S.strava&&S.strava.at?'Synchroniseer nu':'Koppel en synchroniseer')),h('span',{class:'note',style:'margin:0'},st)));
   if(stravaMsg) card.appendChild(h('div',{class:'msg'+(stravaMsg.e?' err':'')},stravaMsg.t));
+  if(useBackend()&&lsGet(SID_KEY)) card.appendChild(h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn alt',type:'button',onclick:stravaDisconnect},'Ontkoppel Strava')));
   if(S.acts.length){card.appendChild(h('h3',{style:'margin-top:14px'},'Recente activiteiten')); card.appendChild(actList(S.acts.slice(0,10)));}
   card.appendChild(h('p',{class:'note'},'Garmin, Polar, Coros en Apple Watch: laat je horloge automatisch naar Strava synchroniseren in de app van je horloge. Dan verschijnt alles hier. Een rechtstreekse koppeling met die merken is er nog niet.'));
   el.appendChild(card);
@@ -1490,7 +1538,7 @@ function renderTools(){
   ic.appendChild(h('h3',null,'Op je telefoon zetten'));
   ic.appendChild(h('p',{style:'margin:0 0 4px'},h('b',null,'iPhone (Safari): '),'Deel-knop, dan "Zet op beginscherm".'));
   ic.appendChild(h('p',{style:'margin:0 0 8px'},h('b',null,'Android (Chrome): '),'menu met drie puntjes, dan "Toevoegen aan startscherm".'));
-  ic.appendChild(h('p',{class:'note'},'Je krijgt een pictogram dat de pagina opent. Je moet ingelogd zijn op claude.ai. Delen met andere lopers: gebruik het Share-menu van de pagina in claude.ai. Elke persoon vult zijn eigen doel in en ziet alleen zijn eigen gegevens.'));
+  ic.appendChild(h('p',{class:'note'},'Je krijgt een pictogram dat Tr\u00f8t als app opent. Delen met andere lopers: stuur hen de link. Elke persoon vult zijn eigen doel in en ziet alleen zijn eigen gegevens.'));
   el.appendChild(ic);
   var card=h('div',{class:'card'});
   card.appendChild(h('p',{style:'margin:0 0 10px'},'Zet alle sessies in je agenda (Google, Apple, Outlook). Elke sessie wordt een evenement op de juiste dag.'));
@@ -1535,6 +1583,11 @@ render();
     }
   }catch(e){mode='local';}
   loaded=true; render();
+  if(STRAVA_RET){
+    var rr=STRAVA_RET; STRAVA_RET=null;
+    if(rr.ok&&S.setup) syncStrava(false);
+    else if(!rr.ok){stravaMsg={e:true,t:stravaErrText(rr.err)}; render();}
+  }
   maybeSync();
   try{document.addEventListener('visibilitychange',function(){if(!document.hidden) maybeSync();});}catch(e){}
 })();

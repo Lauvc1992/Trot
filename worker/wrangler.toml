@@ -1,0 +1,17 @@
+# Trøt Strava-backend. Zie README.md in deze map voor de stappen.
+name = "trot-strava"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+# Client ID van je app op strava.com/settings/api (geen geheim).
+STRAVA_CLIENT_ID = "VUL_IN"
+# Websites die de backend mogen gebruiken, gescheiden door komma's.
+ALLOWED_ORIGINS = "https://lauvc1992.github.io,http://localhost:8000"
+
+# Maak deze aan met: npx wrangler kv namespace create TROT_KV
+[[kv_namespaces]]
+binding = "TROT_KV"
+id = "VUL_IN"
+
+# De client secret zet je NIET hier, maar met: npx wrangler secret put STRAVA_CLIENT_SECRET
