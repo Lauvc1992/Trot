@@ -1,0 +1,86 @@
+# Zet de Strava-backend (worker/) online op Cloudflare.
+# Nodig in Settings → Secrets and variables → Actions → Secrets:
+#   CLOUDFLARE_API_TOKEN   token met het sjabloon "Edit Cloudflare Workers"
+#   STRAVA_CLIENT_ID       Client ID van je app op strava.com/settings/api
+#   STRAVA_CLIENT_SECRET   Client Secret van diezelfde app
+# Optioneel: CLOUDFLARE_ACCOUNT_ID, als je token toegang heeft tot meer dan één account.
+name: Worker online zetten
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'worker/**'
+      - '.github/workflows/deploy-worker.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-worker
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Account-id (optioneel)
+        env:
+          ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: if [ -n "$ID" ]; then echo "CLOUDFLARE_ACCOUNT_ID=$ID" >> "$GITHUB_ENV"; fi
+
+      - name: Controleer secrets
+        env:
+          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
+          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
+        run: |
+          missing=""
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "$STRAVA_CLIENT_ID" ] || missing="$missing STRAVA_CLIENT_ID"
+          [ -n "$STRAVA_CLIENT_SECRET" ] || missing="$missing STRAVA_CLIENT_SECRET"
+          if [ -n "$missing" ]; then
+            echo "::error::Deze secrets ontbreken in Settings → Secrets and variables → Actions:$missing"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+
+      - run: npm ci
+
+      - name: KV-opslag opzoeken of aanmaken
+        run: node scripts/ensure-kv.mjs
+
+      - name: Worker online zetten
+        env:
+          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
+        run: |
+          npx wrangler deploy --var "STRAVA_CLIENT_ID:$STRAVA_CLIENT_ID" | tee deploy.log
+
+      - name: Strava-geheim instellen
+        env:
+          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
+        run: printf '%s' "$STRAVA_CLIENT_SECRET" | npx wrangler secret put STRAVA_CLIENT_SECRET
+
+      - name: Adres tonen
+        run: |
+          url=$(grep -Eo 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          {
+            echo "## Worker staat online"
+            echo
+            echo "Adres: **${url:-zie het log van de stap Worker online zetten}**"
+            echo
+            echo "1. Zet in je Strava-app als *Authorization Callback Domain*: \`${url#https://}\`"
+            echo "2. Zet dit adres in index.html bij \`var TROT_API=''\`."
+          } >> "$GITHUB_STEP_SUMMARY"
